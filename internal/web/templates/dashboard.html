@@ -107,7 +107,8 @@
       {{if .Domains}}
       <form method="post" action="/admin/test-send" class="form">
         <input type="hidden" name="csrf" value="{{.CSRF}}">
-        <div class="field"><label for="t-from">From</label><input id="t-from" name="from" required value="test@{{(index .Domains 0).Name}}"></div>
+        <div class="field"><label for="t-name">From name</label><input id="t-name" name="from_name" placeholder="Acme (optional)"></div>
+        <div class="field"><label for="t-from">From email</label><input id="t-from" name="from" required value="test@{{(index .Domains 0).Name}}"></div>
         <div class="field"><label for="t-to">To</label><input id="t-to" name="to" type="email" required placeholder="you@example.com"></div>
         <div class="field"><label for="t-subj">Subject</label><input id="t-subj" name="subject" required value="Hello from GoMailer"></div>
         <div class="field"><label for="t-body">Message</label><textarea id="t-body" name="body" rows="3" required>If you can read this, delivery works.</textarea></div>

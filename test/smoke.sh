@@ -50,7 +50,7 @@ expect 403 "server key used from a browser" -H "Authorization: Bearer $KA" -H "O
 expect 403 "browser key, wrong origin" -H "Authorization: Bearer $KB" -H "Origin: https://evil.test" -d '{"from":"x@example.test","to":"info@example.test","subject":"s","text":"t"}'
 expect 403 "browser key, other recipient" -H "Authorization: Bearer $KB" -H "Origin: https://site.example.test" -d '{"from":"x@example.test","to":"victim@example.org","subject":"s","text":"t"}'
 expect 202 "contact form with browser key" -H "Authorization: Bearer $KB" -H "Origin: https://site.example.test" \
-  -d "{\"from\":\"Website <form@example.test>\",\"to\":\"info@example.test\",\"reply_to\":\"visitor@example.org\",\"subject\":\"Smoke $RUN contact\",\"text\":\"Hello\"}"
+  -d "{\"from_name\":\"Website\",\"from\":\"form@example.test\",\"to\":\"info@example.test\",\"reply_to\":\"visitor@example.org\",\"subject\":\"Smoke $RUN contact\",\"text\":\"Hello\"}"
 code=$(curl -s -o /dev/null -w '%{http_code}' -X OPTIONS "$B/api/v1/send" -H "Origin: https://site.example.test" -H "Access-Control-Request-Method: POST")
 [ "$code" = 204 ] && pass "CORS preflight" || fail "CORS preflight ($code)"
 
@@ -72,6 +72,7 @@ for s in reset contact smtp; do
   if [ -z "$ID" ]; then fail "'$s' message not in Mailpit"; continue; fi
   RAW=$(curl -s "$MP/api/v1/message/$ID/raw")
   echo "$RAW" | grep -q "^DKIM-Signature:" && echo "$RAW" | grep -q "d=example.test;" && pass "'$s' delivered + DKIM signed" || fail "'$s' missing DKIM"
+  [ "$s" = contact ] && { echo "$RAW" | grep -q '^From: "Website" <form@example.test>' && pass "from_name used" || fail "from_name missing"; }
   [ "$s" = smtp ] && { echo "$RAW" | grep -qi "hidden@example.org" && fail "Bcc leaked" || pass "Bcc stripped"; }
 done
 

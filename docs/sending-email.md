@@ -20,6 +20,7 @@ Content-Type: application/json
 | Field | Type | Required | Notes |
 |---|---|---|---|
 | `from` | string | yes | `addr` or `Name <addr>`. The domain must be added in GoMailer and allowed for the key. |
+| `from_name` | string | no | Sender name shown in email clients, such as `Acme`. Use it to keep name and address separate; it replaces a name given in `from`. |
 | `to` | string or array | one of to/cc/bcc | |
 | `cc` | string or array | | |
 | `bcc` | string or array | | Delivered, but never shown in the message headers. |
@@ -55,7 +56,8 @@ curl -X POST https://mail.example.com/api/v1/send \
   -H "Authorization: Bearer $GOMAILER_KEY" \
   -H "Content-Type: application/json" \
   -d '{
-    "from": "Acme <no-reply@example.com>",
+    "from_name": "Acme",
+    "from": "no-reply@example.com",
     "to": "user@example.org",
     "subject": "Reset your password",
     "text": "Reset it here: https://app.example.com/reset/abc",
@@ -73,7 +75,8 @@ const res = await fetch("https://mail.example.com/api/v1/send", {
     "Content-Type": "application/json",
   },
   body: JSON.stringify({
-    from: "Acme <no-reply@example.com>",
+    from_name: "Acme",
+    from: "no-reply@example.com",
     to: user.email,
     subject: "Your login link",
     html: `<a href="${link}">Log in to Acme</a>`,
@@ -94,10 +97,11 @@ curl_setopt_array($ch, [
         "Content-Type: application/json",
     ],
     CURLOPT_POSTFIELDS     => json_encode([
-        "from"    => "Acme <no-reply@example.com>",
-        "to"      => $user->email,
-        "subject" => "Reset your password",
-        "html"    => "<a href=\"$link\">Reset your password</a>",
+        "from_name" => "Acme",
+        "from"      => "no-reply@example.com",
+        "to"        => $user->email,
+        "subject"   => "Reset your password",
+        "html"      => "<a href=\"$link\">Reset your password</a>",
     ]),
 ]);
 $response = curl_exec($ch);
@@ -113,7 +117,8 @@ r = requests.post(
     "https://mail.example.com/api/v1/send",
     headers={"Authorization": f"Bearer {os.environ['GOMAILER_KEY']}"},
     json={
-        "from": "Acme <no-reply@example.com>",
+        "from_name": "Acme",
+        "from": "no-reply@example.com",
         "to": user.email,
         "subject": "Your login link",
         "text": f"Log in: {link}",
@@ -127,10 +132,11 @@ r.raise_for_status()
 
 ```go
 body, _ := json.Marshal(map[string]any{
-	"from":    "Acme <no-reply@example.com>",
-	"to":      user.Email,
-	"subject": "Your login link",
-	"text":    "Log in: " + link,
+	"from_name": "Acme",
+	"from":      "no-reply@example.com",
+	"to":        user.Email,
+	"subject":   "Your login link",
+	"text":      "Log in: " + link,
 })
 req, _ := http.NewRequest("POST", "https://mail.example.com/api/v1/send", bytes.NewReader(body))
 req.Header.Set("Authorization", "Bearer "+os.Getenv("GOMAILER_KEY"))
@@ -142,7 +148,8 @@ res, err := http.DefaultClient.Do(req) // expect 202
 
 ```json
 {
-  "from": "Billing <billing@example.com>",
+  "from_name": "Billing",
+  "from": "billing@example.com",
   "to": "customer@example.org",
   "subject": "Your invoice",
   "text": "Invoice attached.",
@@ -160,7 +167,8 @@ res, err := http.DefaultClient.Do(req) // expect 202
 | Port | `587` with STARTTLS (recommended), or `465` with SSL/TLS |
 | Username | `gomail` (`SMTP_USERNAME`) |
 | Password | an API key with **SMTP** access |
-| From | any address on an allowed domain |
+| From address | any address on an allowed domain |
+| From name | the sender name people see, such as `Acme` |
 
 Rules:
 
@@ -179,12 +187,12 @@ MAIL_USERNAME=gomail
 MAIL_PASSWORD=gm_…
 MAIL_ENCRYPTION=tls
 MAIL_FROM_ADDRESS=no-reply@example.com
-MAIL_FROM_NAME="${APP_NAME}"
+MAIL_FROM_NAME="Acme"
 ```
 
 **WordPress**
 
-Install **WP Mail SMTP** or **FluentSMTP**, choose "Other SMTP", and enter: host `mail.example.com`, encryption TLS, port 587, authentication on, username `gomail`, password = API key, from email `wordpress@example.com` with "Force from email" turned on.
+Install **WP Mail SMTP** or **FluentSMTP**, choose "Other SMTP", and enter: host `mail.example.com`, encryption TLS, port 587, authentication on, username `gomail`, password = API key, from email `wordpress@example.com` with "Force from email" turned on, and from name = the sender name people see, such as your site's name, with "Force from name" turned on.
 
 **Nodemailer**
 
@@ -215,13 +223,17 @@ EMAIL_PORT = 587
 EMAIL_USE_TLS = True
 EMAIL_HOST_USER = "gomail"
 EMAIL_HOST_PASSWORD = os.environ["GOMAILER_KEY"]
-DEFAULT_FROM_EMAIL = "no-reply@example.com"
+DEFAULT_FROM_EMAIL = "Acme <no-reply@example.com>"
 ```
 
 **Symfony** (`.env`)
 
 ```env
 MAILER_DSN=smtp://gomail:gm_…@mail.example.com:587
+```
+
+```php
+$email->from(new Address("no-reply@example.com", "Acme")); // Symfony\Component\Mime\Address
 ```
 
 **Rails** (`config/environments/production.rb`)
@@ -233,6 +245,7 @@ config.action_mailer.smtp_settings = {
   user_name: "gomail", password: ENV["GOMAILER_KEY"],
   authentication: :plain, enable_starttls_auto: true
 }
+config.action_mailer.default_options = { from: "Acme <no-reply@example.com>" }
 ```
 
 **Command line** ([swaks](https://github.com/jetmore/swaks))
@@ -241,7 +254,7 @@ config.action_mailer.smtp_settings = {
 swaks --server mail.example.com:587 --tls \
   --auth-user gomail --auth-password "$GOMAILER_KEY" \
   --from no-reply@example.com --to you@example.org \
-  --header "Subject: Test" --body "Hello"
+  --header "From: Acme <no-reply@example.com>" --header "Subject: Test" --body "Hello"
 ```
 
 ## Contact forms straight from the browser
@@ -268,7 +281,8 @@ document.getElementById("contact").addEventListener("submit", async (e) => {
     method: "POST",
     headers: { "Authorization": "Bearer gm_…", "Content-Type": "application/json" },
     body: JSON.stringify({
-      from: "Website <form@acme.com>",
+      from_name: "Website",
+      from: "form@acme.com",
       to: "info@acme.com",
       reply_to: f.email.value,
       subject: "New message from " + f.name.value,

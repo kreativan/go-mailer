@@ -120,7 +120,8 @@
   -H "Authorization: Bearer YOUR_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
-    "from": "Acme &lt;no-reply@{{$ex}}&gt;",
+    "from_name": "Acme",
+    "from": "no-reply@{{$ex}}",
     "to": "user@example.org",
     "subject": "Reset your password",
     "text": "Reset it here: https://app.{{$ex}}/reset/abc",
@@ -135,7 +136,8 @@
     "Content-Type": "application/json",
   },
   body: JSON.stringify({
-    from: "Acme &lt;no-reply@{{$ex}}&gt;",
+    from_name: "Acme",
+    from: "no-reply@{{$ex}}",
     to: user.email,
     subject: "Your login link",
     html: `&lt;a href="${link}"&gt;Log in to Acme&lt;/a&gt;`,
@@ -153,10 +155,11 @@ curl_setopt_array($ch, [
         "Content-Type: application/json",
     ],
     CURLOPT_POSTFIELDS     =&gt; json_encode([
-        "from"    =&gt; "Acme &lt;no-reply@{{$ex}}&gt;",
-        "to"      =&gt; $user-&gt;email,
-        "subject" =&gt; "Reset your password",
-        "html"    =&gt; "&lt;a href=\"$link\"&gt;Reset your password&lt;/a&gt;",
+        "from_name" =&gt; "Acme",
+        "from"      =&gt; "no-reply@{{$ex}}",
+        "to"        =&gt; $user-&gt;email,
+        "subject"   =&gt; "Reset your password",
+        "html"      =&gt; "&lt;a href=\"$link\"&gt;Reset your password&lt;/a&gt;",
     ]),
 ]);
 $response = curl_exec($ch);
@@ -169,7 +172,8 @@ r = requests.post(
     "{{.BaseURL}}/api/v1/send",
     headers={"Authorization": f"Bearer {os.environ['GOMAILER_KEY']}"},
     json={
-        "from": "Acme &lt;no-reply@{{$ex}}&gt;",
+        "from_name": "Acme",
+        "from": "no-reply@{{$ex}}",
         "to": user.email,
         "subject": "Your login link",
         "text": f"Log in: {link}",
@@ -187,6 +191,7 @@ r.raise_for_status()  # 202 = queued</code></pre></div>
         <table class="data">
           <tbody>
             <tr><td><code>from</code></td><td><strong>Required.</strong> <code>addr</code> or <code>Name &lt;addr&gt;</code> on one of your domains.</td></tr>
+            <tr><td><code>from_name</code></td><td>Sender name shown in email clients, if you keep it separate from <code>from</code>.</td></tr>
             <tr><td><code>to</code> <code>cc</code> <code>bcc</code></td><td>String or array. At least one recipient.</td></tr>
             <tr><td><code>subject</code></td><td><strong>Required.</strong></td></tr>
             <tr><td><code>text</code> <code>html</code></td><td>At least one. Send both for the best inbox placement.</td></tr>
@@ -231,6 +236,7 @@ r.raise_for_status()  # 202 = queued</code></pre></div>
     <dt>Username</dt><dd><code>{{.Cfg.SMTPUsername}}</code></dd>
     <dt>Password</dt><dd>an API key with SMTP access</dd>
     <dt>From address</dt><dd>any address on your domains, such as <code>no-reply@{{$ex}}</code></dd>
+    <dt>From name</dt><dd>the sender name people see, such as <code>Acme</code></dd>
   </dl>
   {{if .SelfSigned}}
   <p class="check-detail"><svg class="i"><use href="#i-alert"/></svg><span>This server uses a self-signed certificate, so SMTP clients must turn off certificate verification. Set <code>TRAEFIK_ACME_FILE</code> or <code>TLS_CERT_FILE</code> to use a trusted one.</span></p>
@@ -252,7 +258,7 @@ MAIL_USERNAME={{.Cfg.SMTPUsername}}
 MAIL_PASSWORD=YOUR_API_KEY
 MAIL_ENCRYPTION=tls
 MAIL_FROM_ADDRESS=no-reply@{{$ex}}
-MAIL_FROM_NAME="${APP_NAME}"</code></pre></div>
+MAIL_FROM_NAME="Acme"</code></pre></div>
     </div>
     <div class="tab-panel" data-panel="wp">
       <p class="hint">Install a plugin such as <strong>WP Mail SMTP</strong> or <strong>FluentSMTP</strong>, choose "Other SMTP", and enter:</p>
@@ -264,6 +270,7 @@ MAIL_FROM_NAME="${APP_NAME}"</code></pre></div>
         <dt>Username</dt><dd><code>{{.Cfg.SMTPUsername}}</code></dd>
         <dt>Password</dt><dd>your API key</dd>
         <dt>From email</dt><dd><code>wordpress@{{$ex}}</code>, and turn on "Force from email"</dd>
+        <dt>From name</dt><dd>the sender name people see, such as your site's name. Turn on "Force from name" to use it for all mail</dd>
       </dl>
     </div>
     <div class="tab-panel" data-panel="nodemailer">
@@ -291,11 +298,14 @@ EMAIL_PORT = 587
 EMAIL_USE_TLS = True
 EMAIL_HOST_USER = "{{.Cfg.SMTPUsername}}"
 EMAIL_HOST_PASSWORD = os.environ["GOMAILER_KEY"]
-DEFAULT_FROM_EMAIL = "no-reply@{{$ex}}"</code></pre></div>
+DEFAULT_FROM_EMAIL = "Acme &lt;no-reply@{{$ex}}&gt;"</code></pre></div>
     </div>
     <div class="tab-panel" data-panel="symfony">
       <div class="code"><button type="button" class="copy-btn" data-copy-code><svg class="i"><use href="#i-copy"/></svg>Copy</button><pre><code># .env
-MAILER_DSN=smtp://{{.Cfg.SMTPUsername}}:YOUR_API_KEY@{{$host}}:587</code></pre></div>
+MAILER_DSN=smtp://{{.Cfg.SMTPUsername}}:YOUR_API_KEY@{{$host}}:587
+
+# in your code (Symfony\Component\Mime\Address)
+$email-&gt;from(new Address("no-reply@{{$ex}}", "Acme"));</code></pre></div>
     </div>
   </div>
   <p class="hint">The envelope sender and the <code>From:</code> header must both be on an allowed domain. <code>Bcc:</code> headers are removed before sending, and every message is DKIM-signed automatically.</p>

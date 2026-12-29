@@ -208,10 +208,11 @@ func (s *Server) probePort25(w http.ResponseWriter, r *http.Request) {
 
 func (s *Server) testSend(w http.ResponseWriter, r *http.Request) {
 	req := &mailer.SendRequest{
-		From:    r.PostFormValue("from"),
-		To:      mailer.AddressList{r.PostFormValue("to")},
-		Subject: r.PostFormValue("subject"),
-		Text:    r.PostFormValue("body"),
+		From:     r.PostFormValue("from"),
+		FromName: r.PostFormValue("from_name"),
+		To:       mailer.AddressList{r.PostFormValue("to")},
+		Subject:  r.PostFormValue("subject"),
+		Text:     r.PostFormValue("body"),
 	}
 	raw, from, rcpts, err := req.Build(s.cfg.MailHostname)
 	if err == nil {

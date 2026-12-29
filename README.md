@@ -57,7 +57,7 @@ docker compose -f docker-compose.dev.yml run --rm smoke
    ```bash
    curl -X POST http://localhost:8080/api/v1/send \
      -H "Authorization: Bearer gm_YOUR_KEY" -H "Content-Type: application/json" \
-     -d '{"from":"App <no-reply@example.test>","to":"you@example.org","subject":"Hello","text":"It works"}'
+     -d '{"from_name":"App","from":"no-reply@example.test","to":"you@example.org","subject":"Hello","text":"It works"}'
    ```
    Or point any app's SMTP settings at `localhost:587` with user `gomail` and the key as the password.
 4. Check **Logs** and **Events** in the admin UI.
@@ -113,7 +113,8 @@ curl -X POST https://mail.example.com/api/v1/send \
   -H "Authorization: Bearer gm_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx" \
   -H "Content-Type: application/json" \
   -d '{
-    "from": "Acme <no-reply@example.com>",
+    "from_name": "Acme",
+    "from": "no-reply@example.com",
     "to": "user@example.org",
     "subject": "Your login link",
     "text": "Log in: https://app.example.com/magic/abc",
@@ -124,6 +125,7 @@ curl -X POST https://mail.example.com/api/v1/send \
 | Field | Type | Notes |
 |---|---|---|
 | `from` | string | Required. `"Name <addr>"` or `addr`. The domain must be configured and allowed for the key. |
+| `from_name` | string | Optional sender name, if you keep it separate from the address. Replaces a name in `from`. |
 | `to`, `cc`, `bcc` | string or array | At least one recipient in total. |
 | `reply_to` | string or array | For example, the visitor's address in a contact form. |
 | `subject` | string | Required. |
@@ -151,6 +153,7 @@ Responses:
 | Port | `587` (STARTTLS) or `465` (SSL/TLS) |
 | Username | `gomail` |
 | Password | an API key |
+| From name | the sender name people see, such as `Acme` |
 
 This works with WordPress SMTP plugins, Laravel/Symfony mailers, Nodemailer, Django and anything else that speaks SMTP. The envelope sender and the `From:` header must both be on an allowed domain. `Bcc:` headers are removed before sending.
 
@@ -166,7 +169,8 @@ await fetch("https://mail.example.com/api/v1/send", {
   method: "POST",
   headers: { "Authorization": "Bearer gm_…", "Content-Type": "application/json" },
   body: JSON.stringify({
-    from: "Website <form@acme.com>",
+    from_name: "Website",
+    from: "form@acme.com",
     to: "info@acme.com",
     reply_to: form.email.value,
     subject: "New contact form message",

@@ -141,6 +141,7 @@ func (a *AddressList) UnmarshalJSON(b []byte) error {
 
 type SendRequest struct {
 	From        string            `json:"from"`
+	FromName    string            `json:"from_name"` // display name; overrides a name in From
 	To          AddressList       `json:"to"`
 	Cc          AddressList       `json:"cc"`
 	Bcc         AddressList       `json:"bcc"`
@@ -188,6 +189,12 @@ func (r *SendRequest) Build(hostname string) (raw []byte, from string, rcpts []s
 	fromAddr, err := mail.ParseAddress(r.From)
 	if err != nil {
 		return nil, "", nil, fmt.Errorf("invalid from address %q", r.From)
+	}
+	if name := strings.TrimSpace(r.FromName); name != "" {
+		if !noCRLF(name) {
+			return nil, "", nil, errors.New("from_name must not contain line breaks")
+		}
+		fromAddr.Name = name
 	}
 	to, err := parseAddrs("to", r.To)
 	if err != nil {

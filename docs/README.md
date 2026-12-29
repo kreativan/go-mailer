@@ -31,7 +31,7 @@ docker compose -f docker-compose.dev.yml up --build -d
 curl -X POST http://localhost:8080/api/v1/send \
   -H "Authorization: Bearer gm_YOUR_KEY" \
   -H "Content-Type: application/json" \
-  -d '{"from":"App <no-reply@example.test>","to":"you@example.org","subject":"Hello","text":"It works"}'
+  -d '{"from_name":"App","from":"no-reply@example.test","to":"you@example.org","subject":"Hello","text":"It works"}'
 ```
 
 For production, follow [Deployment](deployment.md).

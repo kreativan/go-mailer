@@ -108,7 +108,8 @@ document.getElementById("contact").addEventListener("submit", async (e) =&gt; {
     method: "POST",
     headers: { "Authorization": "Bearer {{$key}}", "Content-Type": "application/json" },
     body: JSON.stringify({
-      from: "Website &lt;form@{{$ex.Domain}}&gt;",
+      from_name: "Website",
+      from: "form@{{$ex.Domain}}",
       to: "{{$ex.To}}",
       reply_to: f.email.value,
       subject: "New message from " + f.name.value,
@@ -128,7 +129,8 @@ document.getElementById("contact").addEventListener("submit", async (e) =&gt; {
   -H "Origin: {{$ex.Origin}}" \{{end}}
   -H "Content-Type: application/json" \
   -d '{
-    "from": "Acme &lt;no-reply@{{$ex.Domain}}&gt;",
+    "from_name": "Acme",
+    "from": "no-reply@{{$ex.Domain}}",
     "to": "{{$ex.To}}",
     "subject": "{{if eq .Key.Kind "browser"}}Test from the contact form{{else}}Reset your password{{end}}",
     "text": "Hello from GoMailer"
@@ -145,7 +147,8 @@ document.getElementById("contact").addEventListener("submit", async (e) =&gt; {
     "Content-Type": "application/json",
   },
   body: JSON.stringify({
-    from: "Acme &lt;no-reply@{{$ex.Domain}}&gt;",
+    from_name: "Acme",
+    from: "no-reply@{{$ex.Domain}}",
     to: user.email,
     subject: "Your login link",
     html: `&lt;a href="${link}"&gt;Log in to Acme&lt;/a&gt;`,
@@ -162,6 +165,7 @@ document.getElementById("contact").addEventListener("submit", async (e) =&gt; {
       <dt>Username</dt><dd><code>{{.Cfg.SMTPUsername}}</code></dd>
       <dt>Password</dt><dd><code class="break">{{$key}}</code></dd>
       <dt>From address</dt><dd>anything <code>@{{$ex.Domain}}</code></dd>
+      <dt>From name</dt><dd>the sender name people see, such as <code>Acme</code></dd>
     </dl>
     <p class="hint">Works with WordPress SMTP plugins, Nodemailer, Django, Rails, and anything else that can send over SMTP.</p>
   </div>
@@ -172,7 +176,8 @@ MAIL_PORT=587
 MAIL_USERNAME={{.Cfg.SMTPUsername}}
 MAIL_PASSWORD={{$key}}
 MAIL_ENCRYPTION=tls
-MAIL_FROM_ADDRESS=no-reply@{{$ex.Domain}}</code></pre></div>
+MAIL_FROM_ADDRESS=no-reply@{{$ex.Domain}}
+MAIL_FROM_NAME="Acme"</code></pre></div>
   </div>
   {{end}}
 </div>

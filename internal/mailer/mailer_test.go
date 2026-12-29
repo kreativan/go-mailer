@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"errors"
+	"net/mail"
 	"strings"
 	"testing"
 
@@ -150,5 +151,34 @@ func TestSubmitPolicy(t *testing.T) {
 	d, _ := st.ClaimDue(ctx)
 	if d == nil {
 		t.Fatal("nothing claimed")
+	}
+}
+
+func TestFromName(t *testing.T) {
+	for _, c := range []struct{ from, name, want string }{
+		{"a@example.com", "", ""},
+		{"a@example.com", " KVLaw ", "KVLaw"},
+		{"Old <a@example.com>", "", "Old"},
+		{"Old <a@example.com>", "New", "New"},
+		{"a@example.com", `Kvlaw, "Sofia" <x@evil.test>`, `Kvlaw, "Sofia" <x@evil.test>`},
+		{"a@example.com", "Адвокатска кантора", "Адвокатска кантора"},
+	} {
+		req := &SendRequest{From: c.from, FromName: c.name, To: AddressList{"u@example.org"}, Subject: "s", Text: "t"}
+		raw, env, _, err := req.Build("mail.example.com")
+		if err != nil {
+			t.Fatalf("%q: %v", c.name, err)
+		}
+		m, err := mail.ReadMessage(bytes.NewReader(raw))
+		if err != nil {
+			t.Fatal(err)
+		}
+		got, err := m.Header.AddressList("From")
+		if err != nil || len(got) != 1 || got[0].Name != c.want || got[0].Address != "a@example.com" || env != "a@example.com" {
+			t.Errorf("%q + %q: got %v (envelope %s, err %v)", c.from, c.name, got, env, err)
+		}
+	}
+	req := &SendRequest{From: "a@example.com", FromName: "x\r\nBcc: v@example.org", To: AddressList{"u@example.org"}, Subject: "s", Text: "t"}
+	if _, _, _, err := req.Build("mail.example.com"); err == nil {
+		t.Error("line break in from_name accepted")
 	}
 }
