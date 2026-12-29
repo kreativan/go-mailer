@@ -23,6 +23,9 @@ type Config struct {
 	AdminUsername string
 	AdminPassword string
 
+	// MCPToken enables the read-only MCP endpoint at /mcp (empty disables it).
+	MCPToken string
+
 	// MailHostname is the public FQDN of this server. It is used for the
 	// SMTP banner, EHLO when delivering, Message-ID and the TLS certificate.
 	MailHostname string
@@ -70,6 +73,7 @@ func Load() (*Config, error) {
 	c := &Config{
 		AdminUsername: env("ADMIN_USERNAME", "admin"),
 		AdminPassword: os.Getenv("ADMIN_PASSWORD"),
+		MCPToken:      env("MCP_TOKEN", ""),
 		MailHostname:  strings.ToLower(strings.TrimSpace(os.Getenv("MAIL_HOSTNAME"))),
 
 		HTTPAddr:   env("HTTP_ADDR", ":8080"),
@@ -111,6 +115,9 @@ func Load() (*Config, error) {
 	var errs []string
 	if len(c.AdminPassword) < 12 {
 		errs = append(errs, "ADMIN_PASSWORD must be set and at least 12 characters long")
+	}
+	if c.MCPToken != "" && len(c.MCPToken) < 32 {
+		errs = append(errs, "MCP_TOKEN must be at least 32 characters long (or empty to disable MCP)")
 	}
 	if c.MailHostname == "" || !strings.Contains(c.MailHostname, ".") {
 		errs = append(errs, "MAIL_HOSTNAME must be set to a fully qualified domain name (e.g. mail.example.com)")

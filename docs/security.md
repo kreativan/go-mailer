@@ -57,6 +57,10 @@ SMTP always uses the real TCP peer address.
 
 Use a long random `ADMIN_PASSWORD`. If you want to, add another layer in front of `/admin` at the proxy (IP allow list, basic auth, or your platform's forward-auth). The API at `/api/` doesn't need it.
 
+## MCP
+
+The optional [MCP endpoint](mcp.md) is off unless `MCP_TOKEN` is set. It is read-only, never returns message bodies, private keys or API keys, refuses browser requests, and counts failed logins towards the auto-ban.
+
 ## SMTP
 
 - `AUTH` is only offered after TLS (STARTTLS on 587, implicit TLS on 465) unless `SMTP_ALLOW_INSECURE_AUTH=true`.

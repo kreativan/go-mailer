@@ -13,8 +13,8 @@ type guideDomain struct {
 	Records []DNSRecord
 }
 
-// guidePage is a single "how do I use this" page: DNS, HTTP API, SMTP and
-// website forms, filled in with this server's real hostname and domains.
+// guidePage is a single "how do I use this" page: DNS, HTTP API, SMTP,
+// website forms and MCP, filled in with this server's real hostname and domains.
 func (s *Server) guidePage(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	domains, err := s.st.ListDomains(ctx)
@@ -42,6 +42,7 @@ func (s *Server) guidePage(w http.ResponseWriter, r *http.Request) {
 		"BaseURL":    s.cfg.BaseURL.String(),
 		"Host":       checkHost(ctx, s.cfg.MailHostname),
 		"Direct":     s.cfg.DeliveryMode != config.DeliveryRelay,
+		"MCPOn":      s.cfg.MCPToken != "",
 		"SelfSigned": s.tlsMode == "self-signed",
 	})
 }

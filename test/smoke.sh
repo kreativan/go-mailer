@@ -80,5 +80,15 @@ for p in "" /guide /domains /domains/1 /keys /keys/new "/keys/new?type=server" "
   c=$(curl -s -b $J -o /dev/null -w '%{http_code}' "$B/admin$p"); [ "$c" = 200 ] || fail "/admin$p → $c"
 done; pass "all pages render"
 
+echo "mcp"
+mcp() { curl -s -o /tmp/out -w '%{http_code}' -X POST "$B/mcp" -H "Content-Type: application/json" -H "Accept: application/json, text/event-stream" "$@"; }
+c=$(mcp -H "Authorization: Bearer wrong" -d '{}'); [ "$c" = 401 ] && pass "wrong token refused" || fail "wrong token ($c)"
+c=$(mcp -H "Authorization: Bearer ${MCP_TOKEN:-dev-mcp-token-0123456789-0123456789}" \
+  -d "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"tools/call\",\"params\":{\"name\":\"search_deliveries\",\"arguments\":{\"query\":\"Smoke $RUN\"}}}")
+[ "$c" = 200 ] && grep -q "Smoke $RUN reset" /tmp/out && pass "search_deliveries" || fail "search_deliveries ($c) $(cat /tmp/out)"
+
+curl -s -b $J "$B/admin/guide" > /tmp/guide
+grep -q "claude mcp add" /tmp/guide && ! grep -q "${MCP_TOKEN:-dev-mcp-token-0123456789-0123456789}" /tmp/guide && pass "setup guide explains MCP without showing the token" || fail "MCP setup guide"
+
 echo
 if [ $FAILED = 0 ]; then echo "ALL PASSED. Look at the mail in Mailpit: http://localhost:8025"; else echo "SOME CHECKS FAILED"; exit 1; fi

@@ -6,7 +6,7 @@ One binary, one container, one SQLite file. No Postfix, no OpenDKIM, no Redis.
 
 ![GoMailer dashboard](docs/images/dashboard.png)
 
-**Documentation:** [docs/](docs/README.md): [features](docs/features.md) · [getting started](docs/getting-started.md) · [deployment](docs/deployment.md) · [configuration](docs/configuration.md) · [sending email](docs/sending-email.md) · [admin UI](docs/admin-ui.md) · [security](docs/security.md) · [troubleshooting](docs/troubleshooting.md)
+**Documentation:** [docs/](docs/README.md): [features](docs/features.md) · [getting started](docs/getting-started.md) · [deployment](docs/deployment.md) · [configuration](docs/configuration.md) · [sending email](docs/sending-email.md) · [admin UI](docs/admin-ui.md) · [MCP](docs/mcp.md) · [security](docs/security.md) · [troubleshooting](docs/troubleshooting.md)
 
 - **SMTP submission**: port 587 (STARTTLS) and 465 (TLS). Username `gomail`, password = API key
 - **HTTP API**: `POST /api/v1/send` with a Bearer API key, CORS support for browser forms
@@ -18,6 +18,7 @@ One binary, one container, one SQLite file. No Postfix, no OpenDKIM, no Redis.
 - **Queue with retries**: backoff 1m → 5m → 15m → 1h → 4h → 8h → 12h → 24h, permanent errors fail at once
 - **Suppression list**, filled automatically when a mailbox doesn't exist
 - **Logs** in the admin UI: per-recipient status, delivery timeline, SMTP responses, rejected submissions, security events
+- **MCP endpoint** (optional, read-only): ask an AI assistant about the mail log, failed deliveries and DNS. See [docs/mcp.md](docs/mcp.md)
 - **Delivery modes**: `direct` (straight to MX), `relay` (SES/Postmark/Mailgun/…), or `direct_fallback_relay`
 - **Admin UI** with a dashboard, a built-in **setup guide** (DNS, API, SMTP, website forms filled in with your settings), domains, API keys, mail log and security. The login comes from `.env` only and cannot be changed from the UI
 

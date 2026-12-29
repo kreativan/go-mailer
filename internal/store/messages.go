@@ -269,6 +269,7 @@ func (s *Store) AddEvent(ctx context.Context, e Event) {
 
 type EventFilter struct {
 	MessageID int64
+	Kind      string
 	Level     string
 	Query     string
 	Limit     int
@@ -281,6 +282,10 @@ func (s *Store) ListEvents(ctx context.Context, f EventFilter) ([]*Event, error)
 	if f.MessageID > 0 {
 		where = append(where, "message_id = ?")
 		args = append(args, f.MessageID)
+	}
+	if f.Kind != "" {
+		where = append(where, "kind = ?")
+		args = append(args, f.Kind)
 	}
 	if f.Level != "" {
 		where = append(where, "level = ?")

@@ -47,6 +47,11 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("POST /api/v1/send", s.apiSend)
 	mux.HandleFunc("OPTIONS /api/v1/send", s.apiPreflight)
 
+	// MCP (read-only, off unless MCP_TOKEN is set)
+	if s.cfg.MCPToken != "" {
+		mux.Handle("/mcp", s.mcpHandler())
+	}
+
 	// Admin
 	static, _ := fs.Sub(assets, "static")
 	mux.Handle("GET /admin/static/", http.StripPrefix("/admin/static/", http.FileServerFS(static)))

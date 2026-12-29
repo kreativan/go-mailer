@@ -21,6 +21,12 @@ GoMailer is configured entirely with environment variables. Everything else (dom
 | `TRUST_PROXY` | `true` | Read the client IP from `X-Forwarded-For`. Keep it on behind Traefik or Nginx; turn it off if port 8080 is reachable directly. |
 | `REAL_IP_HEADER` | empty | Read the client IP from this header instead, such as `CF-Connecting-IP` behind Cloudflare. |
 
+## MCP
+
+| Variable | Default | Description |
+|---|---|---|
+| `MCP_TOKEN` | empty | Enables the read-only [MCP endpoint](mcp.md) at `/mcp`. At least 32 characters. Empty turns it off. |
+
 ## SMTP submission
 
 | Variable | Default | Description |

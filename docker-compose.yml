@@ -19,6 +19,7 @@ services:
       ADMIN_PASSWORD: ${ADMIN_PASSWORD:?set ADMIN_PASSWORD}
       MAIL_HOSTNAME: ${MAIL_HOSTNAME:?set MAIL_HOSTNAME}
       BASE_URL: ${BASE_URL:-}
+      MCP_TOKEN: ${MCP_TOKEN:-}
       TRAEFIK_ACME_FILE: /traefik/acme.json
       DELIVERY_MODE: ${DELIVERY_MODE:-direct}
       RELAY_HOST: ${RELAY_HOST:-}

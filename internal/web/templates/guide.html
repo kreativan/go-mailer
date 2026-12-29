@@ -5,7 +5,7 @@
   <div>
     <p class="eyebrow">Setup</p>
     <h1>Setup guide</h1>
-    <p class="lede">Everything you need to start sending, with this server's real settings filled in: DNS records, the HTTP API, SMTP, and contact forms on websites.</p>
+    <p class="lede">Everything you need to start sending, with this server's real settings filled in: DNS records, the HTTP API, SMTP, contact forms on websites, and MCP.</p>
   </div>
 </header>
 
@@ -15,6 +15,7 @@
   <button type="button" role="tab" data-tab="api"><span>2</span>HTTP API</button>
   <button type="button" role="tab" data-tab="smtp"><span>3</span>SMTP</button>
   <button type="button" role="tab" data-tab="forms"><span>4</span>Website forms</button>
+  <button type="button" role="tab" data-tab="mcp"><span>5</span>MCP</button>
 </div>
 
 <!-- ───────────────────────────── DNS ───────────────────────────── -->
@@ -315,6 +316,64 @@ MAILER_DSN=smtp://{{.Cfg.SMTPUsername}}:YOUR_API_KEY@{{$host}}:587</code></pre><
   </ul>
   <p class="hint">If someone copies the key from your page, the worst they can do is send you mail, which rate limits keep in check. After you create the key, GoMailer shows a ready-to-paste HTML form with the key filled in.</p>
   <p class="hint">If your form posts to your own backend first, use a server key from the backend instead, so the key never reaches the browser.</p>
+</section>
+
+<!-- ───────────────────────────── MCP ───────────────────────────── -->
+<section class="card guide-section" id="mcp" data-panel="mcp">
+  <div class="card-head">
+    <div>
+      <h2>MCP for AI assistants {{if .MCPOn}}<span class="badge ok">on</span>{{else}}<span class="badge">off</span>{{end}}</h2>
+      <p class="muted small">Optional. Lets an assistant such as Claude Code look up your mail log and DNS. Read-only: it can't send mail or change anything.</p>
+    </div>
+  </div>
+
+  {{if .MCPOn}}
+  <dl class="settings">
+    <dt>Endpoint</dt><dd><code>{{.BaseURL}}/mcp</code></dd>
+    <dt>Transport</dt><dd>Streamable HTTP</dd>
+    <dt>Auth</dt><dd><code>Authorization: Bearer YOUR_MCP_TOKEN</code></dd>
+  </dl>
+  {{else}}
+  <h3 class="guide-sub">1. Turn it on</h3>
+  <p>Generate a token:</p>
+  <div class="code"><button type="button" class="copy-btn" data-copy-code><svg class="i"><use href="#i-copy"/></svg>Copy</button><pre><code>openssl rand -hex 32</code></pre></div>
+  <p>Set it as the <code>MCP_TOKEN</code> environment variable on the server, then redeploy:</p>
+  <div class="code"><button type="button" class="copy-btn" data-copy-code><svg class="i"><use href="#i-copy"/></svg>Copy</button><pre><code>MCP_TOKEN=YOUR_MCP_TOKEN</code></pre></div>
+  {{end}}
+
+  <h3 class="guide-sub">{{if not .MCPOn}}2. {{end}}Connect Claude Code</h3>
+  <div class="code"><button type="button" class="copy-btn" data-copy-code><svg class="i"><use href="#i-copy"/></svg>Copy</button><pre><code>claude mcp add --transport http gomailer {{.BaseURL}}/mcp \
+  --header "Authorization: Bearer YOUR_MCP_TOKEN"</code></pre></div>
+  <p class="hint">Replace <code>YOUR_MCP_TOKEN</code> with the value of <code>MCP_TOKEN</code> on the server; it's never shown here. Other clients work too if they support Streamable HTTP and a custom <code>Authorization</code> header. Clients that only support OAuth don't.</p>
+
+  <div class="two-col guide-tables">
+    <div>
+      <h3 class="guide-sub">Tools</h3>
+      <div class="table-card">
+        <table class="data">
+          <tbody>
+            <tr><td><code>get_status</code></td><td>Last 24 hours, queue, hostname and reverse DNS.</td></tr>
+            <tr><td><code>search_deliveries</code></td><td>Mail log, by text and status.</td></tr>
+            <tr><td><code>get_message</code></td><td>Status per recipient and delivery timeline.</td></tr>
+            <tr><td><code>list_rejections</code></td><td>Submissions GoMailer refused, and why.</td></tr>
+            <tr><td><code>list_domains</code></td><td>Your sending domains.</td></tr>
+            <tr><td><code>check_domain_dns</code></td><td>Live DKIM, SPF and DMARC check, plus the records to add.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div>
+      <h3 class="guide-sub">Try asking</h3>
+      <ul class="ticks">
+        <li><svg class="i"><use href="#i-search"/></svg>Why didn't the email to user@example.org arrive?</li>
+        <li><svg class="i"><use href="#i-globe"/></svg>Is DNS set up correctly for {{$ex}}?</li>
+        <li><svg class="i"><use href="#i-alert"/></svg>Which emails failed recently, and why?</li>
+      </ul>
+      <h3 class="guide-sub">Good to know</h3>
+      <p class="hint">Addresses, subjects and SMTP responses are sent to your AI provider. Message bodies, keys and client IPs never are.</p>
+      <p class="hint">To revoke access, change <code>MCP_TOKEN</code>, or empty it to turn MCP off, and redeploy.</p>
+    </div>
+  </div>
 </section>
 </div>
 {{end}}

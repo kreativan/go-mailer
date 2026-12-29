@@ -32,14 +32,15 @@ After `AUTH_FAIL_BAN_COUNT` failed attempts within 10 minutes, the IP is banned 
 
 ![Setup guide: HTTP API tab](images/setup-guide-api.png)
 
-Everything needed to start sending, filled in with this server's hostname and your domains, in four tabs:
+Everything needed to start sending, filled in with this server's hostname and your domains, in five tabs:
 
 1. **DNS records:** what each record (A, PTR, DKIM, SPF, DMARC) is for and whether you need it, a live check of the server's A and PTR records, and copy-ready records for every sending domain.
 2. **HTTP API:** endpoint, authentication, examples (cURL, Node.js, PHP, Python), fields and response codes.
 3. **SMTP:** host, ports and username, with settings for Laravel, WordPress, Nodemailer, Django and Symfony.
 4. **Website forms:** when and how to use a website-form key.
+5. **MCP:** whether the read-only [MCP endpoint](mcp.md) is on, how to turn it on, and the command to connect Claude Code.
 
-Each tab has its own link (`/admin/guide#dns`, `#api`, `#smtp`, `#forms`), and the dashboard, Domains and API keys pages link straight to the relevant tab.
+Each tab has its own link (`/admin/guide#dns`, `#api`, `#smtp`, `#forms`, `#mcp`), and the dashboard, Domains and API keys pages link straight to the relevant tab.
 
 ## Domains
 

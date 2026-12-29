@@ -14,6 +14,7 @@ GoMailer is a small, self-hosted **transactional email** service: contact forms,
 | [Configuration](configuration.md) | Every environment variable |
 | [Sending email](sending-email.md) | HTTP API reference, SMTP settings, framework examples, website forms |
 | [Admin UI](admin-ui.md) | A tour of every screen |
+| [MCP](mcp.md) | Read-only access for AI assistants such as Claude Code |
 | [Security](security.md) | API keys, restrictions, rate limits, bans, privacy |
 | [Troubleshooting](troubleshooting.md) | Common problems and how to fix them |
 | [Development](development.md) | Architecture, code layout, tests |

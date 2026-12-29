@@ -48,6 +48,7 @@ internal/tlsconf/     SMTP certificate: file / Traefik acme.json / self-signed, 
 internal/web/         HTTP API and admin UI
   api.go              POST /api/v1/send, CORS
   admin*.go           admin handlers (dashboard, guide, domains, keys, logs, security)
+  mcp.go              read-only MCP endpoint (official Go SDK, stateless)
   dns.go              DNS record generation and live checks
   templates/          html/template pages (layout + partials + one file per page)
   static/             style.css, app.js (embedded with go:embed)

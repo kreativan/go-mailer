@@ -19,6 +19,7 @@ services:
       ADMIN_PASSWORD: dev-password-123
       MAIL_HOSTNAME: mail.example.test
       BASE_URL: http://localhost:8080      # http → session cookie works without HTTPS
+      MCP_TOKEN: dev-mcp-token-0123456789-0123456789
       DELIVERY_MODE: relay
       RELAY_HOST: mailpit
       RELAY_PORT: "1025"
@@ -58,6 +59,7 @@ services:
       MAILPIT_URL: http://mailpit:8025
       ADMIN_USERNAME: admin
       ADMIN_PASSWORD: dev-password-123
+      MCP_TOKEN: dev-mcp-token-0123456789-0123456789
 
 volumes:
   dev-data:
