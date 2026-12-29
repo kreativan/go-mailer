@@ -13,7 +13,9 @@ claude mcp add --transport http gomailer https://mail.example.com/mcp \
   --header "Authorization: Bearer YOUR_MCP_TOKEN"
 ```
 
-The admin UI shows the same steps with your URL filled in, under **Setup guide → MCP**.
+The admin UI shows the same steps with your URL filled in, under **Setup guide → MCP**:
+
+![Setup guide: MCP tab](images/setup-guide-mcp.png)
 
 Any MCP client that supports Streamable HTTP and a custom `Authorization` header works. Clients that only support OAuth don't.
 
