@@ -81,7 +81,7 @@
       </div>
     </div>
     {{end}}
-    <p class="hint">Sending from a subdomain, such as <code>go.{{$ex}}</code>? Add it as its own domain. Besides these records it needs an <code>A</code> or <code>MX</code> record, because some servers refuse senders without one.</p>
+    <p class="hint">Sending from a subdomain, such as <code>go.{{$ex}}</code>? Add it as its own domain. Besides these records, give it the same <code>MX</code> records as the main domain, even if you only send: some spam filters mark down senders without one.</p>
     <p class="hint">DNS changes can take from a few minutes to a few hours to show up. Open a domain to re-run the checks.</p>
   {{else}}
     <div class="empty small-empty">

@@ -36,12 +36,13 @@ docker compose logs -f go-mailer          # set LOG_LEVEL=debug for more detail
 |---|---|---|
 | **Retrying**, `dial tcp …:25: i/o timeout` | Outbound port 25 is blocked | Dashboard → Test outbound port 25. Ask your provider to unblock it, or use `DELIVERY_MODE=relay` / `direct_fallback_relay` |
 | **Failed**, `550 5.7.1 … PTR` / "reverse DNS" | The server IP has no matching PTR | Set the PTR to `MAIL_HOSTNAME` in your hosting panel, see [Deployment](deployment.md#set-the-reverse-dns-ptr) |
-| **Failed**, "sender domain not found" / "domain does not exist" | The sending domain has no `A` or `MX` record | Add one, see [Send from a subdomain](deployment.md#send-from-a-subdomain) |
+| **Failed**, "sender domain not found" / "domain does not exist" | The sending domain has no `MX` or `A` record | Add an `MX`, see [Send from a subdomain](deployment.md#send-from-a-subdomain) |
 | **Failed**, `550 5.7.26` / "unauthenticated" (Gmail) | SPF or DKIM is missing or failing | Fix the records on the domain page until they're green |
 | **Failed**, `5.7.1 … blocked` / "listed" | The server IP is on a blocklist | Check at MXToolbox and request delisting, or use a relay |
 | **Failed**, `550 5.1.1 user unknown` | The address doesn't exist | It's suppressed automatically; nothing to do |
 | **Retrying**, `421` / `451` greylisting | The receiver asks to try again later | Normal; it's retried automatically |
-| Delivered, but it lands in spam | Reputation or content | Send a test to mail-tester.com, publish DMARC, send both text and HTML, avoid URL shorteners |
+| Delivered, but it lands in spam | Reputation or content | Send a test to mail-tester.com, check that the PTR and the sending domain's `MX` are set, publish DMARC, send both text and HTML, avoid URL shorteners |
+| Lands in spam although SPF, DKIM and DMARC pass | New IP or domain without a reputation, or the IP is on a blocklist | Send realistic mail in small volumes, mark it as not spam, check the IP at MXToolbox. If it can't wait, use `DELIVERY_MODE=relay` |
 | Relay errors (`535`, `530`) | Wrong relay credentials or TLS mode | Check `RELAY_*`, and `RELAY_TLS=tls` for port 465 |
 
 ## DNS checks stay red

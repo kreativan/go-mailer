@@ -121,10 +121,20 @@ A subdomain is a separate domain for GoMailer, and SPF isn't inherited. Adding `
 
 1. Add `go.example.com` under **Domains**.
 2. Publish the DKIM and SPF records shown on its page.
-3. Make sure it has an `A` or `MX` record, because some servers refuse senders whose domain has neither. If nothing is hosted there, point an `A` record at the server IP.
+3. Add an `MX` record, even if you only send. An `A` record alone is valid, but some spam filters mark down senders without an MX (mail-tester takes off 3 points). See below for where to point it.
 4. DMARC is inherited from `example.com` if that has a record, though the check on the domain page only looks at the subdomain itself.
 
-GoMailer doesn't receive mail. If people may reply, set `reply_to` (or the `Reply-To` header) to a real mailbox.
+**Where to point the MX.** GoMailer doesn't receive mail, so use the provider that already handles mail for the main domain, with the same mail servers as the `MX` records of `example.com`:
+
+| Record | Name | Value |
+|---|---|---|
+| MX | `go.example.com` | same servers and priorities as `example.com` |
+
+If you only send, you don't need to add the subdomain at that provider: it normally rejects mail to addresses it doesn't know. The records of `example.com` itself stay as they are.
+
+Don't use a null MX (`0 .`). It means "accepts no mail", and some servers refuse mail *from* such domains.
+
+If people may reply, set `reply_to` (or the `Reply-To` header) to a real mailbox.
 
 ## Direct delivery checklist
 
@@ -134,6 +144,7 @@ GoMailer doesn't receive mail. If people may reply, set `reply_to` (or the `Repl
 | PTR = `MAIL_HOSTNAME` | Gmail and Outlook distrust IPs without matching reverse DNS | Dashboard checklist → **Reverse DNS**. See [how to set it](#set-the-reverse-dns-ptr) |
 | SPF includes the server | Authorizes the server for your domain | Domain page |
 | DKIM published | Proves mail wasn't altered | Domain page |
+| MX on the sending domain | Some spam filters mark down senders without one | `dig +short MX example.com`. See [Send from a subdomain](#send-from-a-subdomain) |
 | DMARC published | Required by Gmail and Yahoo for bulk senders; helps everyone | Domain page |
 | Clean IP | Some IP ranges start out on blocklists | Check the IP at [MXToolbox](https://mxtoolbox.com/blacklists.aspx) |
 
