@@ -20,7 +20,7 @@ One binary, one container, one SQLite file. No Postfix, no OpenDKIM, no Redis.
 - **Logs** in the admin UI: per-recipient status, delivery timeline, SMTP responses, rejected submissions, security events
 - **MCP endpoint** (optional, read-only): ask an AI assistant about the mail log, failed deliveries and DNS. See [docs/mcp.md](docs/mcp.md)
 - **Delivery modes**: `direct` (straight to MX), `relay` (SES/Postmark/Mailgun/…), or `direct_fallback_relay`
-- **Admin UI** with a dashboard, a built-in **setup guide** (DNS, API, SMTP, website forms filled in with your settings), domains, API keys, mail log and security. The login comes from `.env` only and cannot be changed from the UI
+- **Admin UI** with a dashboard, a built-in **setup guide** (DNS, API, SMTP, website forms and MCP, filled in with your settings), domains, API keys, mail log and security. The login comes from `.env` only and cannot be changed from the UI
 
 ```
  websites / apps ──HTTP API──┐
@@ -93,10 +93,12 @@ Sending straight to Gmail, Outlook and others only works well if all of these ar
 | Item | How |
 |---|---|
 | Outbound port 25 open | Many VPS providers (Hetzner, DigitalOcean, AWS, Vultr…) block it by default; ask support to unblock it. Use **Test outbound port 25** on the dashboard. |
-| Reverse DNS (PTR) | Set the server IP's PTR to `mail.example.com` in your hosting panel. |
+| Reverse DNS (PTR) | Set the server IP's PTR to `mail.example.com` in your hosting panel ([how to](docs/deployment.md#set-the-reverse-dns-ptr)). |
 | SPF | `v=spf1 a:mail.example.com ~all` on each sending domain (merge into an existing SPF record). |
 | DKIM | Shown per domain in the UI: `gmYYYYMM._domainkey.example.com TXT "v=DKIM1; k=rsa; p=…"`. |
 | DMARC | `_dmarc.example.com TXT "v=DMARC1; p=quarantine; adkim=r; aspf=r"` |
+
+To send from a subdomain such as `go.example.com`, see [Send from a subdomain](docs/deployment.md#send-from-a-subdomain).
 
 Check the result with the **Send a test email** form on the dashboard and a [mail-tester.com](https://www.mail-tester.com) address.
 
@@ -175,6 +177,20 @@ await fetch("https://mail.example.com/api/v1/send", {
 
 If the form posts to your own backend first, use a server-side key (no origins) from there. That's better, because the key never reaches the browser.
 
+## MCP for AI assistants (optional)
+
+GoMailer has a read-only [MCP](https://modelcontextprotocol.io) endpoint, so an assistant such as Claude Code can answer "why didn't this email arrive?" or "is DNS correct for example.com?". It can't send mail or change anything.
+
+1. Generate a token with `openssl rand -hex 32`, set it as `MCP_TOKEN` and redeploy. Without a token, MCP is off.
+2. Connect Claude Code:
+
+```bash
+claude mcp add --transport http gomailer https://mail.example.com/mcp \
+  --header "Authorization: Bearer YOUR_MCP_TOKEN"
+```
+
+It covers the mail log, delivery status, refused submissions, domains and DNS checks. Addresses and subjects are sent to your AI provider; message bodies, keys and client IPs never are. The same steps are in the admin UI under **Setup guide → MCP**, and [docs/mcp.md](docs/mcp.md) has the details.
+
 ## Security model
 
 - **API keys** are 43-character random strings (`gm_…`), stored only as SHA-256 hashes and shown once.
@@ -207,7 +223,7 @@ internal/mailer/      policy, MIME building, DKIM, queue worker, direct/relay de
 internal/smtpd/       SMTP submission server (go-smtp)
 internal/security/    rate limiter, IP block list, auto-ban
 internal/tlsconf/     SMTP certificate (Traefik acme.json / file / self-signed)
-internal/web/         HTTP API + admin UI (html/template, embedded assets)
+internal/web/         HTTP API, MCP endpoint and admin UI (html/template, embedded assets)
 ```
 
 Not included, by design: inbound mail, bounce processing for bounces that arrive later (immediate rejections are handled), open/click tracking, templates, and marketing features.

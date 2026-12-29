@@ -35,7 +35,8 @@ docker compose logs -f go-mailer          # set LOG_LEVEL=debug for more detail
 | Mail log shows | Meaning | Fix |
 |---|---|---|
 | **Retrying**, `dial tcp …:25: i/o timeout` | Outbound port 25 is blocked | Dashboard → Test outbound port 25. Ask your provider to unblock it, or use `DELIVERY_MODE=relay` / `direct_fallback_relay` |
-| **Failed**, `550 5.7.1 … PTR` / "reverse DNS" | The server IP has no matching PTR | Set the PTR to `MAIL_HOSTNAME` in your hosting panel |
+| **Failed**, `550 5.7.1 … PTR` / "reverse DNS" | The server IP has no matching PTR | Set the PTR to `MAIL_HOSTNAME` in your hosting panel, see [Deployment](deployment.md#set-the-reverse-dns-ptr) |
+| **Failed**, "sender domain not found" / "domain does not exist" | The sending domain has no `A` or `MX` record | Add one, see [Send from a subdomain](deployment.md#send-from-a-subdomain) |
 | **Failed**, `550 5.7.26` / "unauthenticated" (Gmail) | SPF or DKIM is missing or failing | Fix the records on the domain page until they're green |
 | **Failed**, `5.7.1 … blocked` / "listed" | The server IP is on a blocklist | Check at MXToolbox and request delisting, or use a relay |
 | **Failed**, `550 5.1.1 user unknown` | The address doesn't exist | It's suppressed automatically; nothing to do |
@@ -49,6 +50,7 @@ docker compose logs -f go-mailer          # set LOG_LEVEL=debug for more detail
 - Many DNS panels add the domain automatically: enter `gm202612._domainkey` rather than `gm202612._domainkey.example.com.example.com`.
 - Paste the whole DKIM value. Long values are split into multiple strings automatically; that's fine.
 - Only one SPF record (`v=spf1 …`) may exist. Merge them.
+- Only one DMARC record may exist either. The check doesn't warn about a second one, so look at `dig +short TXT _dmarc.example.com`.
 - If the domain uses Cloudflare, TXT records are never proxied, so that's not the problem. But an A record for `MAIL_HOSTNAME` must be **DNS only** (grey cloud) for SMTP to reach the server.
 
 ## Admin UI

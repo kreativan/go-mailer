@@ -44,7 +44,7 @@ Each tab has its own link (`/admin/guide#dns`, `#api`, `#smtp`, `#forms`, `#mcp`
 
 ## Domains
 
-Add the domains you send from, such as `example.com`. Mail from any other domain is refused.
+Add the domains you send from, such as `example.com`. Mail from any other domain is refused, including subdomains: add `go.example.com` separately, see [Send from a subdomain](deployment.md#send-from-a-subdomain).
 
 Each domain page shows the three DNS records to publish, as numbered steps with copy buttons and a live check:
 

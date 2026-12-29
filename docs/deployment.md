@@ -98,12 +98,40 @@ For the server itself:
 | A | `mail.example.com` | server IP |
 | PTR (reverse DNS) | server IP | `mail.example.com`. Set it in your hosting provider's panel, not at your DNS provider |
 
+A domain can also have only one DMARC record. With two, receivers ignore both.
+
+### Set the reverse DNS (PTR)
+
+The PTR belongs to the server's IP, not to your domains. Set it once to `MAIL_HOSTNAME`; it covers every domain you send from. It has no effect on websites on the same server.
+
+On Hetzner Cloud: open the server, go to **Networking**, and edit the reverse DNS of the IPv4 address to `mail.example.com`. Other providers have a similar field in the server's network or IP settings, or set it through support.
+
+Check that both directions match:
+
+```bash
+dig +short -x YOUR_SERVER_IP    # mail.example.com.
+dig +short mail.example.com     # YOUR_SERVER_IP
+```
+
+### Send from a subdomain
+
+You can send from a subdomain, such as `no-reply@go.example.com` or `office@crm.example.com`. This leaves the SPF record of the main domain alone, which is useful when its mailboxes are hosted elsewhere, and helps keep the two reputations apart.
+
+A subdomain is a separate domain for GoMailer, and SPF isn't inherited. Adding `example.com` doesn't cover `go.example.com`:
+
+1. Add `go.example.com` under **Domains**.
+2. Publish the DKIM and SPF records shown on its page.
+3. Make sure it has an `A` or `MX` record, because some servers refuse senders whose domain has neither. If nothing is hosted there, point an `A` record at the server IP.
+4. DMARC is inherited from `example.com` if that has a record, though the check on the domain page only looks at the subdomain itself.
+
+GoMailer doesn't receive mail. If people may reply, set `reply_to` (or the `Reply-To` header) to a real mailbox.
+
 ## Direct delivery checklist
 
 | Item | Why | How to check |
 |---|---|---|
 | Outbound port 25 open | Receiving servers listen on 25 | Dashboard → **Test outbound port 25**. Hetzner, DigitalOcean, AWS, Vultr, Linode and others block it on new accounts; ask support to lift it |
-| PTR = `MAIL_HOSTNAME` | Gmail and Outlook distrust IPs without matching reverse DNS | Dashboard checklist → **Reverse DNS** |
+| PTR = `MAIL_HOSTNAME` | Gmail and Outlook distrust IPs without matching reverse DNS | Dashboard checklist → **Reverse DNS**. See [how to set it](#set-the-reverse-dns-ptr) |
 | SPF includes the server | Authorizes the server for your domain | Domain page |
 | DKIM published | Proves mail wasn't altered | Domain page |
 | DMARC published | Required by Gmail and Yahoo for bulk senders; helps everyone | Domain page |
