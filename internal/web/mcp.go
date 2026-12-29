@@ -41,7 +41,7 @@ func (s *Server) mcpHandler() http.Handler {
 	addReadTool(srv, "get_message", "One message with the status of every recipient and its full delivery timeline. Bodies are never returned.", s.mcpMessage)
 	addReadTool(srv, "list_rejections", "Submissions GoMailer refused (wrong sender domain, recipient, origin, rate limit, ...), newest first. These never appear in the mail log.", s.mcpRejections)
 	addReadTool(srv, "list_domains", "Sending domains configured in GoMailer.", s.mcpDomains)
-	addReadTool(srv, "check_domain_dns", "Live DKIM, SPF and DMARC check for a configured domain, plus the DNS records it should have.", s.mcpDomainDNS)
+	addReadTool(srv, "check_domain_dns", "Live DKIM, SPF, DMARC and MX check for a configured domain, plus the DNS records it should have.", s.mcpDomainDNS)
 
 	h := mcp.NewStreamableHTTPHandler(func(*http.Request) *mcp.Server { return srv },
 		&mcp.StreamableHTTPOptions{Stateless: true, JSONResponse: true, MaxRequestBodyBytes: 64 * 1024})
@@ -309,11 +309,12 @@ type mcpDNSCheck struct {
 }
 
 type mcpDNSRecord struct {
-	Purpose string `json:"purpose"`
-	Type    string `json:"type"`
-	Name    string `json:"name"`
-	Value   string `json:"value"`
-	Note    string `json:"note"`
+	Purpose  string `json:"purpose"`
+	Type     string `json:"type"`
+	Name     string `json:"name"`
+	Value    string `json:"value"`
+	Priority string `json:"priority,omitempty"`
+	Note     string `json:"note"`
 }
 
 type mcpDomainDNSOut struct {
@@ -332,7 +333,7 @@ func (s *Server) mcpDomainDNS(ctx context.Context, in mcpDomainDNSIn) (mcpDomain
 	} else if err != nil {
 		return out, err
 	}
-	recs, err := s.domainRecords(d)
+	recs, err := s.domainRecords(ctx, d)
 	if err != nil {
 		return out, err
 	}

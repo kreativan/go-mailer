@@ -74,7 +74,7 @@ Then put Nginx, Caddy or Traefik in front of `127.0.0.1:8080` with HTTPS. Keep `
 ## After the first login
 
 1. **Domains → add your sending domain** (for example `example.com`, not `mail.example.com`, unless you send from that).
-2. Publish the **DKIM, SPF and DMARC** records shown on the domain page, then click **Check again** until all are green.
+2. Publish the **DKIM, SPF, DMARC and MX** records shown on the domain page, then click **Check again** until all are green.
 3. **API keys → New API key**. Create one key per app or website.
 4. On the **Dashboard**, work through the setup checklist and use **Send a test email**. Send one to a [mail-tester.com](https://www.mail-tester.com) address to get a spam score.
 
@@ -88,6 +88,7 @@ For each sending domain:
 | SPF, direct mode | `example.com` | `v=spf1 a:mail.example.com ~all` |
 | SPF, relay mode | `example.com` | Your provider's include, such as `v=spf1 include:amazonses.com ~all` |
 | DMARC | `_dmarc.example.com` | `v=DMARC1; p=quarantine; adkim=r; aspf=r` |
+| MX | `example.com` | The mail server of the provider that hosts your mailboxes. Usually there already |
 
 A domain can have only one SPF record. If one already exists (for Google Workspace, say), add the new `a:` or `include:` part to it instead of creating a second record.
 
@@ -121,7 +122,7 @@ A subdomain is a separate domain for GoMailer, and SPF isn't inherited. Adding `
 
 1. Add `go.example.com` under **Domains**.
 2. Publish the DKIM and SPF records shown on its page.
-3. Add an `MX` record, even if you only send. An `A` record alone is valid, but some spam filters mark down senders without an MX (mail-tester takes off 3 points). See below for where to point it.
+3. Add the `MX` record shown there too, even if you only send. An `A` record alone is valid, but some spam filters mark down senders without an MX (mail-tester takes off 3 points). GoMailer suggests the server the main domain uses.
 4. DMARC is inherited from `example.com` if that has a record, though the check on the domain page only looks at the subdomain itself.
 
 **Where to point the MX.** GoMailer doesn't receive mail, so use the provider that already handles mail for the main domain, with the same mail servers as the `MX` records of `example.com`:

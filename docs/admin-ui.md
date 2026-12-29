@@ -34,7 +34,7 @@ After `AUTH_FAIL_BAN_COUNT` failed attempts within 10 minutes, the IP is banned 
 
 Everything needed to start sending, filled in with this server's hostname and your domains, in five tabs:
 
-1. **DNS records:** what each record (A, PTR, DKIM, SPF, DMARC) is for and whether you need it, a live check of the server's A and PTR records, and copy-ready records for every sending domain.
+1. **DNS records:** what each record (A, PTR, DKIM, SPF, DMARC, MX) is for and whether you need it, a live check of the server's A and PTR records, and copy-ready records for every sending domain.
 2. **HTTP API:** endpoint, authentication, examples (cURL, Node.js, PHP, Python), fields and response codes.
 3. **SMTP:** host, ports and username, with settings for Laravel, WordPress, Nodemailer, Django and Symfony.
 4. **Website forms:** when and how to use a website-form key.
@@ -46,7 +46,7 @@ Each tab has its own link (`/admin/guide#dns`, `#api`, `#smtp`, `#forms`, `#mcp`
 
 Add the domains you send from, such as `example.com`. Mail from any other domain is refused, including subdomains: add `go.example.com` separately, see [Send from a subdomain](deployment.md#send-from-a-subdomain).
 
-Each domain page shows the three DNS records to publish, as numbered steps with copy buttons and a live check:
+Each domain page shows the DNS records to publish, as numbered steps with copy buttons and a live check:
 
 ![Domain DNS setup](images/domain-dns.png)
 
@@ -55,6 +55,7 @@ Each domain page shows the three DNS records to publish, as numbered steps with 
 | **DKIM** | Publishes the public half of the domain's signing key (selector `gmYYYYMM`). |
 | **SPF** | Authorizes this server (direct mode) or your relay to send for the domain. |
 | **DMARC** | Tells receivers what to do with mail that fails the checks. |
+| **MX** | Shows spam filters that the domain has a mail server. GoMailer suggests the one your domain, or its parent domain, already uses. |
 
 The progress bar at the top shows how many are verified; **Check again** re-runs the lookups. Under **Manage** you can:
 

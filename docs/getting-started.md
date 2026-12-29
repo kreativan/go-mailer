@@ -21,7 +21,7 @@ In this stack, GoMailer uses `DELIVERY_MODE=relay` with Mailpit as the relay, an
 ## 2. Add a sending domain
 
 1. Open **Domains** and add `example.test`.
-2. The domain page lists DKIM, SPF and DMARC records. Locally the DNS checks fail, which is expected: `example.test` doesn't exist. Mail is still DKIM-signed.
+2. The domain page lists DKIM, SPF, DMARC and MX records. Locally the DNS checks fail, which is expected: `example.test` doesn't exist. Mail is still DKIM-signed.
 
 ## 3. Create an API key
 

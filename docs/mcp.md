@@ -28,7 +28,7 @@ To revoke access, change `MCP_TOKEN`, or empty it to turn MCP off, and redeploy.
 | `get_message` | One message: every recipient's status and the delivery timeline |
 | `list_rejections` | Submissions GoMailer refused, and why |
 | `list_domains` | Configured sending domains |
-| `check_domain_dns` | Live DKIM, SPF and DMARC check, plus the recommended records |
+| `check_domain_dns` | Live DKIM, SPF, DMARC and MX check, plus the recommended records |
 
 ## Security
 

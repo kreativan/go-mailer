@@ -16,8 +16,8 @@
 
 <section class="card progress-card">
   <div>
-    <h2>{{if eq .OKCount 3}}DNS fully set up{{else}}{{.OKCount}} of 3 records verified{{end}}</h2>
-    <p class="muted small">{{if eq .OKCount 3}}Receivers can verify mail from {{.Domain.Name}}.{{else}}Add the records below at your DNS provider. Changes can take a few minutes to show up.{{end}}</p>
+    <h2>{{if eq .OKCount (len .Steps)}}DNS fully set up{{else}}{{.OKCount}} of {{len .Steps}} records verified{{end}}</h2>
+    <p class="muted small">{{if eq .OKCount (len .Steps)}}Receivers can verify mail from {{.Domain.Name}}.{{else}}Add the records below at your DNS provider. Changes can take a few minutes to show up.{{end}}</p>
   </div>
   <div class="segments">{{range .Steps}}<span class="seg {{.Check.Status}}" title="{{.Purpose}}: {{.Check.Status}}"></span>{{end}}</div>
 </section>
@@ -29,7 +29,7 @@
       <span class="step-num">{{add $i 1}}</span>
       <div>
         <h3>{{$s.Purpose}} <span class="badge {{$s.Check.Status}}">{{if eq $s.Check.Status "ok"}}verified{{else if eq $s.Check.Status "warn"}}check{{else}}missing{{end}}</span></h3>
-        <p class="muted small">{{if eq $s.Purpose "DKIM"}}Proves the mail really came from you and wasn't altered.{{else if eq $s.Purpose "SPF"}}Lists the servers allowed to send for {{$.Domain.Name}}.{{else}}Tells receivers what to do with mail that fails the checks.{{end}}</p>
+        <p class="muted small">{{if eq $s.Purpose "DKIM"}}Proves the mail really came from you and wasn't altered.{{else if eq $s.Purpose "SPF"}}Lists the servers allowed to send for {{$.Domain.Name}}.{{else if eq $s.Purpose "MX"}}Shows that the domain has a mail server. Spam filters expect it, even if you only send.{{else}}Tells receivers what to do with mail that fails the checks.{{end}}</p>
       </div>
     </div>
     <div class="record-grid">
@@ -38,6 +38,7 @@
       <div class="copy-field"><input readonly value="{{$s.Name}}"><button type="button" class="icon-btn" data-copy title="Copy"><svg class="i"><use href="#i-copy"/></svg></button></div>
       <span class="rec-label">Value</span>
       <div class="copy-field"><textarea readonly rows="{{if eq $s.Purpose "DKIM"}}3{{else}}1{{end}}">{{$s.Value}}</textarea><button type="button" class="icon-btn" data-copy title="Copy"><svg class="i"><use href="#i-copy"/></svg></button></div>
+      {{if $s.Priority}}<span class="rec-label">Priority</span><code class="rec-type">{{$s.Priority}}</code>{{end}}
     </div>
     <p class="hint">{{$s.Note}}</p>
     {{if ne $s.Check.Status "ok"}}<p class="check-detail"><svg class="i"><use href="#i-alert"/></svg>{{$s.Check.Detail}}</p>{{end}}

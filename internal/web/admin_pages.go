@@ -45,7 +45,7 @@ func (s *Server) domainCreate(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	s.st.AddEvent(r.Context(), store.Event{Kind: "admin", IP: s.clientIP(r), Text: "domain added: " + name})
-	s.redirect(w, r, fmt.Sprintf("/admin/domains/%d", d.ID), "ok", name+" added. Publish the three DNS records below.")
+	s.redirect(w, r, fmt.Sprintf("/admin/domains/%d", d.ID), "ok", name+" added. Publish the DNS records below.")
 }
 
 type dnsStep struct {
@@ -62,7 +62,7 @@ func (s *Server) domainPage(w http.ResponseWriter, r *http.Request) {
 		s.serverError(w, err)
 		return
 	}
-	recs, err := s.domainRecords(d)
+	recs, err := s.domainRecords(r.Context(), d)
 	if err != nil {
 		s.serverError(w, err)
 		return

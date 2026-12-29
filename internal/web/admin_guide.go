@@ -1,7 +1,9 @@
 package web
 
 import (
+	"errors"
 	"net/http"
+	"sync"
 
 	"go-mailer/internal/config"
 	"go-mailer/internal/store"
@@ -22,14 +24,20 @@ func (s *Server) guidePage(w http.ResponseWriter, r *http.Request) {
 		s.serverError(w, err)
 		return
 	}
-	var gds []guideDomain
-	for _, d := range domains {
-		recs, err := s.domainRecords(d)
-		if err != nil {
-			s.serverError(w, err)
-			return
-		}
-		gds = append(gds, guideDomain{Domain: d, Records: recs})
+	// Each domain needs a DNS lookup, so do them in parallel.
+	gds := make([]guideDomain, len(domains))
+	errs := make([]error, len(domains))
+	var wg sync.WaitGroup
+	for i, d := range domains {
+		wg.Go(func() {
+			gds[i].Domain = d
+			gds[i].Records, errs[i] = s.domainRecords(ctx, d)
+		})
+	}
+	wg.Wait()
+	if err := errors.Join(errs...); err != nil {
+		s.serverError(w, err)
+		return
 	}
 	ex := "example.com"
 	if len(domains) > 0 {

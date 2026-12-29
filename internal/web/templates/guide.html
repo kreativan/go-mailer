@@ -37,6 +37,7 @@
         <tr><td><strong>DKIM</strong> (TXT)</td><td><code>selector._domainkey.<em>yourdomain</em></code></td><td>Publishes the public key that matches GoMailer's signature, proving the mail is yours and unaltered.</td><td><span class="badge ok">required</span></td></tr>
         <tr><td><strong>SPF</strong> (TXT)</td><td><code><em>yourdomain</em></code></td><td>Lists the servers allowed to send for the domain. Only <strong>one</strong> SPF record per domain is allowed, so merge into an existing one.</td><td><span class="badge ok">required</span></td></tr>
         <tr><td><strong>DMARC</strong> (TXT)</td><td><code>_dmarc.<em>yourdomain</em></code></td><td>Tells receivers what to do when SPF/DKIM fail, and where to send reports. Gmail and Yahoo expect it.</td><td><span class="badge warn">recommended</span></td></tr>
+        <tr><td><strong>MX</strong></td><td><code><em>yourdomain</em></code></td><td>Names the domain's mail server. Spam filters expect one even if you only send. Point it at the provider that hosts your mailboxes, not at GoMailer. If you already receive mail on the domain, it's there.</td><td><span class="badge warn">recommended</span></td></tr>
       </tbody>
     </table>
   </div>
@@ -71,7 +72,7 @@
           {{range .Records}}
             <tr>
               <td><strong>{{.Purpose}}</strong></td>
-              <td><code>{{.Type}}</code></td>
+              <td><code>{{.Type}}</code>{{if .Priority}}<br><small class="muted">priority {{.Priority}}</small>{{end}}</td>
               <td><div class="copy-field"><input readonly value="{{.Name}}"><button type="button" class="icon-btn" data-copy title="Copy"><svg class="i"><use href="#i-copy"/></svg></button></div></td>
               <td><div class="copy-field"><input readonly value="{{.Value}}"><button type="button" class="icon-btn" data-copy title="Copy"><svg class="i"><use href="#i-copy"/></svg></button></div></td>
             </tr>
@@ -81,7 +82,7 @@
       </div>
     </div>
     {{end}}
-    <p class="hint">Sending from a subdomain, such as <code>go.{{$ex}}</code>? Add it as its own domain. Besides these records, give it the same <code>MX</code> records as the main domain, even if you only send: some spam filters mark down senders without one.</p>
+    <p class="hint">Sending from a subdomain, such as <code>go.{{$ex}}</code>? Add it as its own domain: it needs its own records.</p>
     <p class="hint">DNS changes can take from a few minutes to a few hours to show up. Open a domain to re-run the checks.</p>
   {{else}}
     <div class="empty small-empty">
@@ -358,7 +359,7 @@ MAILER_DSN=smtp://{{.Cfg.SMTPUsername}}:YOUR_API_KEY@{{$host}}:587</code></pre><
             <tr><td><code>get_message</code></td><td>Status per recipient and delivery timeline.</td></tr>
             <tr><td><code>list_rejections</code></td><td>Submissions GoMailer refused, and why.</td></tr>
             <tr><td><code>list_domains</code></td><td>Your sending domains.</td></tr>
-            <tr><td><code>check_domain_dns</code></td><td>Live DKIM, SPF and DMARC check, plus the records to add.</td></tr>
+            <tr><td><code>check_domain_dns</code></td><td>Live DKIM, SPF, DMARC and MX check, plus the records to add.</td></tr>
           </tbody>
         </table>
       </div>
