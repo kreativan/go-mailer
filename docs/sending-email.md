@@ -192,7 +192,9 @@ MAIL_FROM_NAME="Acme"
 
 **WordPress**
 
-Install **WP Mail SMTP** or **FluentSMTP**, choose "Other SMTP", and enter: host `mail.example.com`, encryption TLS, port 587, authentication on, username `gomail`, password = API key, from email `wordpress@example.com` with "Force from email" turned on, and from name = the sender name people see, such as your site's name, with "Force from name" turned on.
+Install **WP Mail SMTP** or **FluentSMTP**, choose "Other SMTP", and enter: host `mail.example.com`, encryption TLS, port 587, authentication on, username `gomail`, password = API key, from email `wordpress@example.com`, and from name = the sender name people see, such as your site's name.
+
+In the same plugin settings (**WP Mail SMTP → Settings → General**, or **Settings → FluentSMTP**), turn on **Force From Email**. WordPress and other plugins often set their own sender, and GoMailer refuses domains you haven't added. **Force From Name** (Force Sender Name in FluentSMTP) is optional: it uses your name for all mail, replacing names set by other plugins.
 
 **Nodemailer**
 

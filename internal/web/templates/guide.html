@@ -269,9 +269,10 @@ MAIL_FROM_NAME="Acme"</code></pre></div>
         <dt>Authentication</dt><dd>On</dd>
         <dt>Username</dt><dd><code>{{.Cfg.SMTPUsername}}</code></dd>
         <dt>Password</dt><dd>your API key</dd>
-        <dt>From email</dt><dd><code>wordpress@{{$ex}}</code>, and turn on "Force from email"</dd>
-        <dt>From name</dt><dd>the sender name people see, such as your site's name. Turn on "Force from name" to use it for all mail</dd>
+        <dt>From email</dt><dd><code>wordpress@{{$ex}}</code>. Turn on <strong>Force From Email</strong> below this field</dd>
+        <dt>From name</dt><dd>the sender name people see, such as your site's name. <strong>Force From Name</strong> (optional) uses it for all mail</dd>
       </dl>
+      <p class="hint">Both switches are in the plugin's settings in WordPress: <strong>WP Mail SMTP → Settings → General</strong>, or <strong>Settings → FluentSMTP</strong> (there the second one is called Force Sender Name). Force From Email matters because WordPress and other plugins often set their own sender, and GoMailer refuses domains you haven't added.</p>
     </div>
     <div class="tab-panel" data-panel="nodemailer">
       <div class="code"><button type="button" class="copy-btn" data-copy-code><svg class="i"><use href="#i-copy"/></svg>Copy</button><pre><code>import nodemailer from "nodemailer";
