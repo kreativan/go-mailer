@@ -361,7 +361,7 @@ a.tile:hover { border-color: var(--line-strong); transform: translateY(-1px); }
 .tile.hero .tile-num { font-size: 2.5rem; color: #fff; }
 .tile.hero .tile-foot { color: var(--ink-text); }
 
-.dash { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 18px; align-items: start; }
+.dash { display: grid; grid-template-columns: minmax(0, 1fr) clamp(340px, 28vw, 520px); gap: 18px; align-items: start; }
 .legend { display: flex; gap: 16px; list-style: none; padding: 0; margin: 0; font-size: .84rem; color: var(--text); }
 .legend li { display: flex; align-items: center; gap: 7px; }
 .swatch { width: 11px; height: 11px; border-radius: 3px; }
@@ -547,7 +547,7 @@ pre.raw { background: var(--sunken); border: 1px solid var(--line); border-radiu
 
 /* Wide screens: chart and latest mail side by side, so the chart (which scales
    with its width) doesn't get oversized. */
-@media (min-width: 1800px) {
+@media (min-width: 2100px) {
   .dash-main { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 18px; align-items: start; }
   .dash-main > .card { margin: 0; }
 }
