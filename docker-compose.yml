@@ -5,15 +5,16 @@
 #    Let's Encrypt enabled. This serves the admin UI + HTTP API via Traefik.
 # 2. SMTP ports 587/465 are published straight on the host (Traefik does not
 #    proxy them). Open them in your firewall.
-# 3. To give SMTP a trusted TLS certificate, uncomment the acme.json volume
-#    for your platform plus TRAEFIK_ACME_FILE and `user`: go-mailer then reuses
-#    the certificate Traefik obtained for MAIL_HOSTNAME.
+# 3. SMTP reuses the certificate Traefik obtained for MAIL_HOSTNAME, read from
+#    its acme.json. The path below is Dokploy's; on Coolify swap the two
+#    acme.json volume lines. Without Traefik, remove the acme.json volume,
+#    TRAEFIK_ACME_FILE and `user`.
 services:
   go-mailer:
     build: .
     restart: unless-stopped
     # Traefik's acme.json is root-only (mode 600), so reading it requires root:
-    # user: "0:0"
+    user: "0:0"
     environment:
       ADMIN_USERNAME: ${ADMIN_USERNAME:-admin}
       ADMIN_PASSWORD: ${ADMIN_PASSWORD:?set ADMIN_PASSWORD}
@@ -44,7 +45,7 @@ services:
     volumes:
       - go-mailer-data:/data
       # Dokploy:
-      # - /etc/dokploy/traefik/dynamic/acme.json:/traefik/acme.json:ro
+      - /etc/dokploy/traefik/dynamic/acme.json:/traefik/acme.json:ro
       # Coolify:
       # - /data/coolify/proxy/acme.json:/traefik/acme.json:ro
 

@@ -43,6 +43,7 @@ func (s *Server) guidePage(w http.ResponseWriter, r *http.Request) {
 	if len(domains) > 0 {
 		ex = domains[0].Name
 	}
+	tlsMode, _ := s.tlsStatus()
 	s.render(w, r, "guide", map[string]any{
 		"Domains":    gds,
 		"Example":    ex,
@@ -51,6 +52,6 @@ func (s *Server) guidePage(w http.ResponseWriter, r *http.Request) {
 		"Host":       checkHost(ctx, s.cfg.MailHostname),
 		"Direct":     s.cfg.DeliveryMode != config.DeliveryRelay,
 		"MCPOn":      s.cfg.MCPToken != "",
-		"SelfSigned": s.tlsMode == "self-signed",
+		"SelfSigned": tlsMode == "self-signed",
 	})
 }

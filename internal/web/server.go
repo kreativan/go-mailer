@@ -26,11 +26,12 @@ type Server struct {
 	lim      *security.Limiter
 	sessions *sessionStore
 	tmpl     map[string]*template.Template
-	tlsMode  string
+	// tlsStatus reports the SMTP certificate in use, and why a configured one isn't.
+	tlsStatus func() (string, error)
 }
 
-func New(cfg *config.Config, st *store.Store, svc *mailer.Service, guard *security.Guard, lim *security.Limiter, tlsMode string) (*Server, error) {
-	s := &Server{cfg: cfg, st: st, svc: svc, guard: guard, lim: lim, sessions: newSessionStore(), tlsMode: tlsMode}
+func New(cfg *config.Config, st *store.Store, svc *mailer.Service, guard *security.Guard, lim *security.Limiter, tlsStatus func() (string, error)) (*Server, error) {
+	s := &Server{cfg: cfg, st: st, svc: svc, guard: guard, lim: lim, sessions: newSessionStore(), tlsStatus: tlsStatus}
 	if err := s.loadTemplates(); err != nil {
 		return nil, err
 	}

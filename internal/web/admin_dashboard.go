@@ -145,6 +145,20 @@ type healthItem struct {
 	Link   string
 }
 
+func (s *Server) certHealth() healthItem {
+	mode, err := s.tlsStatus()
+	h := healthItem{Title: "SMTP certificate"}
+	switch {
+	case err != nil:
+		h.Warn, h.Detail = true, "Self-signed, because Traefik's certificate can't be used: "+err.Error()
+	case mode == "self-signed":
+		h.Warn, h.Detail = true, "Self-signed: set TRAEFIK_ACME_FILE or TLS_CERT_FILE"
+	default:
+		h.OK, h.Detail = true, "Trusted certificate ("+mode+")"
+	}
+	return h
+}
+
 func (s *Server) dashboard(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	stats, err := s.st.Stats(ctx)
@@ -174,8 +188,7 @@ func (s *Server) dashboard(w http.ResponseWriter, r *http.Request) {
 			Detail: map[bool]string{true: fmt.Sprintf("%d configured", len(domains)), false: "Add the domain you send from"}[len(domains) > 0]},
 		{OK: len(keys) > 0, Title: "API key", Link: "/admin/keys",
 			Detail: map[bool]string{true: fmt.Sprintf("%d created", len(keys)), false: "Create a key for your app or website"}[len(keys) > 0]},
-		{OK: s.tlsMode != "self-signed", Warn: s.tlsMode == "self-signed", Title: "SMTP certificate",
-			Detail: map[bool]string{true: "Trusted certificate (" + s.tlsMode + ")", false: "Self-signed: set TRAEFIK_ACME_FILE or TLS_CERT_FILE"}[s.tlsMode != "self-signed"]},
+		s.certHealth(),
 	}
 	if s.cfg.DeliveryMode != "relay" {
 		d := "Reverse DNS points to " + s.cfg.MailHostname
@@ -194,7 +207,7 @@ func (s *Server) dashboard(w http.ResponseWriter, r *http.Request) {
 	s.render(w, r, "dashboard", map[string]any{
 		"Todo":  todo,
 		"Stats": stats, "Chart": chart, "Rate": rate, "Domains": domains, "Recent": recent,
-		"Health": health, "Host": host, "Cfg": s.cfg, "TLSMode": s.tlsMode,
+		"Health": health, "Host": host, "Cfg": s.cfg,
 	})
 }
 

@@ -26,7 +26,7 @@ GoMailer runs as one container:
    ```
    For relay mode, also set `RELAY_HOST`, `RELAY_PORT`, `RELAY_USERNAME`, `RELAY_PASSWORD` and `RELAY_TLS`. See [Configuration](configuration.md).
 4. **Domains.** Add `mail.example.com` to the `go-mailer` service, container port **8080**, with HTTPS and Let's Encrypt.
-5. **Trusted SMTP certificate (recommended).** In `docker-compose.yml`, uncomment:
+5. **Trusted SMTP certificate.** `docker-compose.yml` already has the settings for Dokploy, so there is nothing to change:
    ```yaml
    user: "0:0"
    environment:
@@ -34,7 +34,7 @@ GoMailer runs as one container:
    volumes:
      - /etc/dokploy/traefik/dynamic/acme.json:/traefik/acme.json:ro
    ```
-   GoMailer then reuses the certificate Traefik obtained for `mail.example.com` and picks up renewals automatically. Root is needed because `acme.json` is readable only by root.
+   GoMailer then reuses the certificate Traefik obtained for `mail.example.com` and picks up renewals automatically. Root is needed because `acme.json` is readable only by root. The dashboard's **SMTP certificate** item shows whether it worked.
 6. **Deploy.**
 7. **Open ports 587 and 465** in the server firewall and in your cloud provider's security group.
 8. Open `https://mail.example.com/admin` and log in.
@@ -44,7 +44,7 @@ GoMailer runs as one container:
 1. **New resource → Docker Compose**, from this Git repository (`docker-compose.yml`).
 2. Set the same **environment variables** as above.
 3. Set the domain of the `go-mailer` service to `https://mail.example.com:8080`. Coolify uses the port after the domain as the container port.
-4. **Trusted SMTP certificate (recommended):** same as for Dokploy, but mount Coolify's file:
+4. **Trusted SMTP certificate (recommended):** in `docker-compose.yml`, comment out the Dokploy `acme.json` volume and uncomment Coolify's:
    ```yaml
    - /data/coolify/proxy/acme.json:/traefik/acme.json:ro
    ```

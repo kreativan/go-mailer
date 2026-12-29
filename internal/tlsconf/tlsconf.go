@@ -33,8 +33,21 @@ import (
 )
 
 type Provider struct {
-	Mode   string
+	mode   string
+	check  func() error // reports why the configured source has no usable certificate
 	config *tls.Config
+}
+
+// Status returns the certificate source in use right now: "file", "traefik" or
+// "self-signed". If a source is configured but can't be used, it returns
+// "self-signed" and the reason.
+func (p *Provider) Status() (string, error) {
+	if p.check != nil {
+		if err := p.check(); err != nil {
+			return "self-signed", err
+		}
+	}
+	return p.mode, nil
 }
 
 func New(cfg *config.Config) (*Provider, error) {
@@ -48,7 +61,7 @@ func New(cfg *config.Config) (*Provider, error) {
 		if _, err := src.get(nil); err != nil {
 			return nil, fmt.Errorf("load TLS certificate: %w", err)
 		}
-		p.Mode = "file"
+		p.mode = "file"
 		p.config = &tls.Config{GetCertificate: src.get}
 	case cfg.TraefikACMEFile != "":
 		host := cfg.MailHostname
@@ -63,7 +76,8 @@ func New(cfg *config.Config) (*Provider, error) {
 		if err != nil {
 			return nil, err
 		}
-		p.Mode = "traefik"
+		p.mode = "traefik"
+		p.check = func() error { _, err := src.get(nil); return err }
 		p.config = &tls.Config{GetCertificate: func(h *tls.ClientHelloInfo) (*tls.Certificate, error) {
 			if c, err := src.get(h); err == nil {
 				return c, nil
@@ -75,7 +89,7 @@ func New(cfg *config.Config) (*Provider, error) {
 		if err != nil {
 			return nil, err
 		}
-		p.Mode = "self-signed"
+		p.mode = "self-signed"
 		p.config = &tls.Config{Certificates: []tls.Certificate{cert}}
 		slog.Warn("using a self-signed certificate for SMTP; set TRAEFIK_ACME_FILE or TLS_CERT_FILE/TLS_KEY_FILE for production")
 	}

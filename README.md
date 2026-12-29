@@ -83,7 +83,7 @@ docker compose -f docker-compose.dev.yml down -v             # stop and wipe dat
    ```
 4. Assign the domain `mail.example.com` to the `go-mailer` service on **port 8080** with HTTPS/Let's Encrypt. The admin UI is then at `https://mail.example.com/admin`.
 5. **Open ports 587 and 465** in the server firewall. They are published directly, not through Traefik.
-6. **SMTP certificate (recommended):** uncomment the `acme.json` volume for your platform, `TRAEFIK_ACME_FILE` and `user: "0:0"` in `docker-compose.yml`. GoMailer then reuses the certificate Traefik got for `mail.example.com` and reloads it when Traefik renews it. Without this, a self-signed certificate is used and SMTP clients have to skip certificate verification.
+6. **SMTP certificate:** `docker-compose.yml` mounts Dokploy's `acme.json`; on Coolify, switch to the Coolify line. GoMailer then reuses the certificate Traefik got for `mail.example.com` and reloads it when Traefik renews it. If it can't be read, a self-signed certificate is used and SMTP clients have to skip certificate verification.
 7. Log in, add your sending domain(s), publish the DNS records shown, and create API keys.
 
 ### Direct delivery checklist (`DELIVERY_MODE=direct`)

@@ -28,7 +28,7 @@ func mcpTestServer(t *testing.T, token string, banCount int) (*httptest.Server, 
 	t.Cleanup(func() { st.Close() })
 	cfg := &config.Config{MailHostname: "mail.example.test", DeliveryMode: config.DeliveryDirect, MCPToken: token}
 	lim := security.NewLimiter()
-	s, err := New(cfg, st, mailer.New(cfg, st, lim), security.NewGuard(st, lim, banCount, time.Hour), lim, "")
+	s, err := New(cfg, st, mailer.New(cfg, st, lim), security.NewGuard(st, lim, banCount, time.Hour), lim, func() (string, error) { return "self-signed", nil })
 	if err != nil {
 		t.Fatal(err)
 	}

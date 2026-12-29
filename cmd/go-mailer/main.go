@@ -70,7 +70,7 @@ func run() error {
 		return err
 	}
 
-	webSrv, err := web.New(cfg, st, svc, guard, lim, tp.Mode)
+	webSrv, err := web.New(cfg, st, svc, guard, lim, tp.Status)
 	if err != nil {
 		return err
 	}

@@ -7,6 +7,8 @@ import (
 	"os"
 	"path/filepath"
 	"testing"
+
+	"go-mailer/internal/config"
 )
 
 func TestLoadFromTraefik(t *testing.T) {
@@ -30,6 +32,23 @@ func TestLoadFromTraefik(t *testing.T) {
 	b, _ := json.Marshal(acme)
 	path := filepath.Join(dir, "acme.json")
 	_ = os.WriteFile(path, b, 0o600)
+
+	for host, want := range map[string]string{"mail.example.com": "traefik", "nope.example.com": "self-signed"} {
+		p, err := New(&config.Config{TraefikACMEFile: path, MailHostname: host, DataDir: t.TempDir()})
+		if err != nil {
+			t.Fatal(err)
+		}
+		if mode, err := p.Status(); mode != want || (err != nil) != (want == "self-signed") {
+			t.Errorf("%s: status %s, %v", host, mode, err)
+		}
+	}
+	p, err := New(&config.Config{TraefikACMEFile: filepath.Join(dir, "missing.json"), MailHostname: "mail.example.com", DataDir: t.TempDir()})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if mode, err := p.Status(); mode != "self-signed" || err == nil {
+		t.Errorf("missing file: status %s, %v", mode, err)
+	}
 
 	c, err := loadFromTraefik(path, "mail.example.com")
 	if err != nil {
