@@ -155,7 +155,7 @@ Responses:
 | Password | an API key |
 | From name | the sender name people see, such as `Acme` |
 
-This works with WordPress SMTP plugins, Laravel/Symfony mailers, Nodemailer, Django and anything else that speaks SMTP. The envelope sender and the `From:` header must both be on an allowed domain. `Bcc:` headers are removed before sending.
+This works with any app, framework or plugin that can send over SMTP. The envelope sender and the `From:` header must both be on an allowed domain. `Bcc:` headers are removed before sending.
 
 ### Contact forms straight from the browser
 

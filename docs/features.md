@@ -45,7 +45,7 @@ Most confusion with mail APIs comes from mixing up "my server sends this" and "t
 
 | | **Server / app** | **Website form** |
 |---|---|---|
-| Used from | Your backend, a cron job, WordPress, Laravel… | JavaScript in a public web page |
+| Used from | Your backend, a cron job, any app with SMTP settings | JavaScript in a public web page |
 | Recipients | Anyone (optionally restricted) | Only the addresses you list, such as your own inbox |
 | Websites | Browser requests are refused | Only the listed websites (`Origin` must match) |
 | Channels | HTTP API and/or SMTP | HTTP API only |

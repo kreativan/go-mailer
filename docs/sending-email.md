@@ -3,7 +3,7 @@
 GoMailer accepts mail in two ways:
 
 - **HTTP API**: one JSON request. Best for your own backend code.
-- **SMTP**: for apps and plugins that already speak SMTP (WordPress, Laravel, Django, Nodemailer…).
+- **SMTP**: for any app, framework or plugin that can send over SMTP.
 
 Both need an **API key** (create one under **API keys** in the admin UI). The admin UI also has a **Setup guide** page with every snippet below filled in with your server's hostname and domains.
 
@@ -163,11 +163,13 @@ res, err := http.DefaultClient.Do(req) // expect 202
 
 | Setting | Value |
 |---|---|
-| Host | `mail.example.com` (your `MAIL_HOSTNAME`) |
-| Port | `587` with STARTTLS (recommended), or `465` with SSL/TLS |
+| SMTP host | `mail.example.com` (your `MAIL_HOSTNAME`) |
+| Encryption | TLS (also called STARTTLS) |
+| SMTP port | `587`, or `465` with SSL/TLS encryption |
+| Authentication | on |
 | Username | `gomail` (`SMTP_USERNAME`) |
 | Password | an API key with **SMTP** access |
-| From address | any address on an allowed domain |
+| From email | any address on an allowed domain, such as `no-reply@example.com` |
 | From name | the sender name people see, such as `Acme` |
 
 Rules:
@@ -176,88 +178,7 @@ Rules:
 - Authentication is required, and it only works after TLS (STARTTLS on 587 or TLS on 465).
 - `Bcc:` headers are removed; existing `DKIM-Signature` and `Return-Path` headers are replaced.
 - Rejections happen during the SMTP session (at `MAIL FROM`, `RCPT TO` or `DATA`), so your app sees the error right away.
-
-**Laravel** (`.env`)
-
-```env
-MAIL_MAILER=smtp
-MAIL_HOST=mail.example.com
-MAIL_PORT=587
-MAIL_USERNAME=gomail
-MAIL_PASSWORD=gm_…
-MAIL_ENCRYPTION=tls
-MAIL_FROM_ADDRESS=no-reply@example.com
-MAIL_FROM_NAME="Acme"
-```
-
-**WordPress**
-
-Install **WP Mail SMTP** or **FluentSMTP**, choose "Other SMTP", and enter: host `mail.example.com`, encryption TLS, port 587, authentication on, username `gomail`, password = API key, from email `wordpress@example.com`, and from name = the sender name people see, such as your site's name.
-
-In the same plugin settings (**WP Mail SMTP → Settings → General**, or **Settings → FluentSMTP**), turn on **Force From Email**. WordPress and other plugins often set their own sender, and GoMailer refuses domains you haven't added. **Force From Name** (Force Sender Name in FluentSMTP) is optional: it uses your name for all mail, replacing names set by other plugins.
-
-**Nodemailer**
-
-```js
-import nodemailer from "nodemailer";
-
-const transporter = nodemailer.createTransport({
-  host: "mail.example.com",
-  port: 587,
-  secure: false, // STARTTLS; for port 465 use secure: true
-  auth: { user: "gomail", pass: process.env.GOMAILER_KEY },
-});
-
-await transporter.sendMail({
-  from: "Acme <no-reply@example.com>",
-  to: user.email,
-  subject: "Your login link",
-  text: `Log in: ${link}`,
-});
-```
-
-**Django** (`settings.py`)
-
-```python
-EMAIL_BACKEND = "django.core.mail.backends.smtp.EmailBackend"
-EMAIL_HOST = "mail.example.com"
-EMAIL_PORT = 587
-EMAIL_USE_TLS = True
-EMAIL_HOST_USER = "gomail"
-EMAIL_HOST_PASSWORD = os.environ["GOMAILER_KEY"]
-DEFAULT_FROM_EMAIL = "Acme <no-reply@example.com>"
-```
-
-**Symfony** (`.env`)
-
-```env
-MAILER_DSN=smtp://gomail:gm_…@mail.example.com:587
-```
-
-```php
-$email->from(new Address("no-reply@example.com", "Acme")); // Symfony\Component\Mime\Address
-```
-
-**Rails** (`config/environments/production.rb`)
-
-```ruby
-config.action_mailer.delivery_method = :smtp
-config.action_mailer.smtp_settings = {
-  address: "mail.example.com", port: 587,
-  user_name: "gomail", password: ENV["GOMAILER_KEY"],
-  authentication: :plain, enable_starttls_auto: true
-}
-config.action_mailer.default_options = { from: "Acme <no-reply@example.com>" }
-```
-
-**Command line** ([swaks](https://github.com/jetmore/swaks))
-
-```bash
-swaks --server mail.example.com:587 --tls \
-  --auth-user gomail --auth-password "$GOMAILER_KEY" \
-  --from no-reply@example.com --to you@example.org \
-  --header "From: Acme <no-reply@example.com>" --header "Subject: Test" --body "Hello"
-```
+- If your app or plugin has a **Force From Email** option, turn it on. Apps often set their own sender, and GoMailer refuses domains you haven't added.
 
 ## Contact forms straight from the browser
 

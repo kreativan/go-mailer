@@ -87,7 +87,7 @@
       <button type="button" role="tab" data-tab="curl">cURL test</button>
     {{else}}
       {{if .Key.AllowAPI}}<button type="button" role="tab" data-tab="curl">cURL</button><button type="button" role="tab" data-tab="node">Node.js</button>{{end}}
-      {{if .Key.AllowSMTP}}<button type="button" role="tab" data-tab="smtp">SMTP</button><button type="button" role="tab" data-tab="env">Laravel .env</button>{{end}}
+      {{if .Key.AllowSMTP}}<button type="button" role="tab" data-tab="smtp">SMTP</button>{{end}}
     {{end}}
   </div>
 
@@ -160,24 +160,16 @@ document.getElementById("contact").addEventListener("submit", async (e) =&gt; {
   {{if and (ne .Key.Kind "browser") .Key.AllowSMTP}}
   <div class="tab-panel" data-panel="smtp">
     <dl class="settings">
-      <dt>Server</dt><dd><code>{{.Cfg.MailHostname}}</code></dd>
-      <dt>Port</dt><dd><code>587</code> STARTTLS{{if .Cfg.SMTPSAddr}} · or <code>465</code> SSL/TLS{{end}}</dd>
+      <dt>SMTP host</dt><dd><code>{{.Cfg.MailHostname}}</code></dd>
+      <dt>Encryption</dt><dd>TLS <span class="muted">(also called STARTTLS)</span></dd>
+      <dt>SMTP port</dt><dd><code>587</code>{{if .Cfg.SMTPSAddr}} <span class="muted">(or <code>465</code> with SSL/TLS)</span>{{end}}</dd>
+      <dt>Authentication</dt><dd>On</dd>
       <dt>Username</dt><dd><code>{{.Cfg.SMTPUsername}}</code></dd>
       <dt>Password</dt><dd><code class="break">{{$key}}</code></dd>
-      <dt>From address</dt><dd>anything <code>@{{$ex.Domain}}</code></dd>
+      <dt>From email</dt><dd>any address <code>@{{$ex.Domain}}</code></dd>
       <dt>From name</dt><dd>the sender name people see, such as <code>Acme</code></dd>
     </dl>
-    <p class="hint">Works with WordPress SMTP plugins, Nodemailer, Django, Rails, and anything else that can send over SMTP.</p>
-  </div>
-  <div class="tab-panel" data-panel="env">
-    <div class="code"><button type="button" class="copy-btn" data-copy-code><svg class="i"><use href="#i-copy"/></svg>Copy</button><pre><code>MAIL_MAILER=smtp
-MAIL_HOST={{.Cfg.MailHostname}}
-MAIL_PORT=587
-MAIL_USERNAME={{.Cfg.SMTPUsername}}
-MAIL_PASSWORD={{$key}}
-MAIL_ENCRYPTION=tls
-MAIL_FROM_ADDRESS=no-reply@{{$ex.Domain}}
-MAIL_FROM_NAME="Acme"</code></pre></div>
+    <p class="hint">Works with any app, framework or plugin that can send over SMTP. If it has a <strong>Force From Email</strong> option, turn it on.</p>
   </div>
   {{end}}
 </div>

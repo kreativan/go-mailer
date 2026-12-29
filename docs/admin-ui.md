@@ -36,7 +36,7 @@ Everything needed to start sending, filled in with this server's hostname and yo
 
 1. **DNS records:** what each record (A, PTR, DKIM, SPF, DMARC, MX) is for and whether you need it, a live check of the server's A and PTR records, and copy-ready records for every sending domain.
 2. **HTTP API:** endpoint, authentication, examples (cURL, Node.js, PHP, Python), fields and response codes.
-3. **SMTP:** host, ports and username, with settings for Laravel, WordPress, Nodemailer, Django and Symfony.
+3. **SMTP:** the settings to enter in any app or plugin that sends over SMTP.
 4. **Website forms:** when and how to use a website-form key.
 5. **MCP:** whether the read-only [MCP endpoint](mcp.md) is on, how to turn it on, and the command to connect Claude Code.
 
@@ -91,7 +91,7 @@ Each card shows the key's type, status, prefix (the first characters, enough to 
 | Access | HTTP API and/or SMTP | HTTP API only |
 | Extra restrictions | allowed client IPs/CIDRs, custom rate limits | same |
 
-**Step 3: copy the key.** The full key is shown **once**, together with quick-start code (cURL, Node.js, SMTP settings, a Laravel `.env`, or an HTML form for website keys) with the key already filled in. GoMailer stores only a hash, so a lost key can't be recovered; create a new one.
+**Step 3: copy the key.** The full key is shown **once**, together with quick-start code (cURL, Node.js, SMTP settings, or an HTML form for website keys) with the key already filled in. GoMailer stores only a hash, so a lost key can't be recovered; create a new one.
 
 ### Key page
 

@@ -225,90 +225,27 @@ r.raise_for_status()  # 202 = queued</code></pre></div>
   <div class="card-head">
     <div>
       <h2>SMTP</h2>
-      <p class="muted small">For apps and plugins that already speak SMTP: WordPress, Laravel, Django, Nodemailer, Rails, and so on.</p>
+      <p class="muted small">For any app, framework or plugin that can send over SMTP. Enter these settings there.</p>
     </div>
     <a class="btn small" href="/admin/keys/new?type=server"><svg class="i"><use href="#i-key"/></svg>Create a server key</a>
   </div>
 
   <dl class="settings">
-    <dt>Host</dt><dd><code>{{$host}}</code></dd>
-    <dt>Port</dt><dd><code>587</code> with STARTTLS <span class="muted">(recommended)</span>, or <code>465</code> with SSL/TLS</dd>
+    <dt>SMTP host</dt><dd><code>{{$host}}</code></dd>
+    <dt>Encryption</dt><dd>TLS <span class="muted">(also called STARTTLS)</span></dd>
+    <dt>SMTP port</dt><dd><code>587</code></dd>
+    <dt>Authentication</dt><dd>On</dd>
     <dt>Username</dt><dd><code>{{.Cfg.SMTPUsername}}</code></dd>
     <dt>Password</dt><dd>an API key with SMTP access</dd>
-    <dt>From address</dt><dd>any address on your domains, such as <code>no-reply@{{$ex}}</code></dd>
+    <dt>From email</dt><dd>any address on your domains, such as <code>no-reply@{{$ex}}</code></dd>
     <dt>From name</dt><dd>the sender name people see, such as <code>Acme</code></dd>
   </dl>
+  {{if .Cfg.SMTPSAddr}}<p class="hint">If port 587 doesn't work for you, use port <code>465</code> with SSL/TLS encryption.</p>{{end}}
   {{if .SelfSigned}}
   <p class="check-detail"><svg class="i"><use href="#i-alert"/></svg><span>This server uses a self-signed certificate, so SMTP clients must turn off certificate verification. Set <code>TRAEFIK_ACME_FILE</code> or <code>TLS_CERT_FILE</code> to use a trusted one.</span></p>
   {{end}}
 
-  <div class="tabs" data-tabs>
-    <div class="tab-list" role="tablist">
-      <button type="button" role="tab" data-tab="laravel">Laravel</button>
-      <button type="button" role="tab" data-tab="wp">WordPress</button>
-      <button type="button" role="tab" data-tab="nodemailer">Nodemailer</button>
-      <button type="button" role="tab" data-tab="django">Django</button>
-      <button type="button" role="tab" data-tab="symfony">Symfony</button>
-    </div>
-    <div class="tab-panel" data-panel="laravel">
-      <div class="code"><button type="button" class="copy-btn" data-copy-code><svg class="i"><use href="#i-copy"/></svg>Copy</button><pre><code>MAIL_MAILER=smtp
-MAIL_HOST={{$host}}
-MAIL_PORT=587
-MAIL_USERNAME={{.Cfg.SMTPUsername}}
-MAIL_PASSWORD=YOUR_API_KEY
-MAIL_ENCRYPTION=tls
-MAIL_FROM_ADDRESS=no-reply@{{$ex}}
-MAIL_FROM_NAME="Acme"</code></pre></div>
-    </div>
-    <div class="tab-panel" data-panel="wp">
-      <p class="hint">Install a plugin such as <strong>WP Mail SMTP</strong> or <strong>FluentSMTP</strong>, choose "Other SMTP", and enter:</p>
-      <dl class="settings">
-        <dt>SMTP host</dt><dd><code>{{$host}}</code></dd>
-        <dt>Encryption</dt><dd>TLS</dd>
-        <dt>SMTP port</dt><dd><code>587</code></dd>
-        <dt>Authentication</dt><dd>On</dd>
-        <dt>Username</dt><dd><code>{{.Cfg.SMTPUsername}}</code></dd>
-        <dt>Password</dt><dd>your API key</dd>
-        <dt>From email</dt><dd><code>wordpress@{{$ex}}</code>. Turn on <strong>Force From Email</strong> below this field</dd>
-        <dt>From name</dt><dd>the sender name people see, such as your site's name. <strong>Force From Name</strong> (optional) uses it for all mail</dd>
-      </dl>
-      <p class="hint">Both switches are in the plugin's settings in WordPress: <strong>WP Mail SMTP → Settings → General</strong>, or <strong>Settings → FluentSMTP</strong> (there the second one is called Force Sender Name). Force From Email matters because WordPress and other plugins often set their own sender, and GoMailer refuses domains you haven't added.</p>
-    </div>
-    <div class="tab-panel" data-panel="nodemailer">
-      <div class="code"><button type="button" class="copy-btn" data-copy-code><svg class="i"><use href="#i-copy"/></svg>Copy</button><pre><code>import nodemailer from "nodemailer";
-
-const transporter = nodemailer.createTransport({
-  host: "{{$host}}",
-  port: 587,
-  secure: false, // STARTTLS on 587; use port 465 with secure: true for TLS
-  auth: { user: "{{.Cfg.SMTPUsername}}", pass: process.env.GOMAILER_KEY },
-});
-
-await transporter.sendMail({
-  from: "Acme &lt;no-reply@{{$ex}}&gt;",
-  to: user.email,
-  subject: "Your login link",
-  text: `Log in: ${link}`,
-});</code></pre></div>
-    </div>
-    <div class="tab-panel" data-panel="django">
-      <div class="code"><button type="button" class="copy-btn" data-copy-code><svg class="i"><use href="#i-copy"/></svg>Copy</button><pre><code># settings.py
-EMAIL_BACKEND = "django.core.mail.backends.smtp.EmailBackend"
-EMAIL_HOST = "{{$host}}"
-EMAIL_PORT = 587
-EMAIL_USE_TLS = True
-EMAIL_HOST_USER = "{{.Cfg.SMTPUsername}}"
-EMAIL_HOST_PASSWORD = os.environ["GOMAILER_KEY"]
-DEFAULT_FROM_EMAIL = "Acme &lt;no-reply@{{$ex}}&gt;"</code></pre></div>
-    </div>
-    <div class="tab-panel" data-panel="symfony">
-      <div class="code"><button type="button" class="copy-btn" data-copy-code><svg class="i"><use href="#i-copy"/></svg>Copy</button><pre><code># .env
-MAILER_DSN=smtp://{{.Cfg.SMTPUsername}}:YOUR_API_KEY@{{$host}}:587
-
-# in your code (Symfony\Component\Mime\Address)
-$email-&gt;from(new Address("no-reply@{{$ex}}", "Acme"));</code></pre></div>
-    </div>
-  </div>
+  <p class="hint">If your app or plugin has a <strong>Force From Email</strong> option, turn it on. Apps often set their own sender, and GoMailer refuses domains you haven't added.</p>
   <p class="hint">The envelope sender and the <code>From:</code> header must both be on an allowed domain. <code>Bcc:</code> headers are removed before sending, and every message is DKIM-signed automatically.</p>
 </section>
 
